@@ -722,7 +722,7 @@ def self_test() -> int:
     check("tier: haiku id -> fast", tier_of("claude-haiku-5-5") == "fast")
     check("tier: sonnet alias -> mid", tier_of("sonnet") == "mid")
     check("tier: opus id -> frontier", tier_of("claude-opus-5-5") == "frontier")
-    check("tier: fable -> frontier", tier_of("claude-fable-5-1") == "frontier")
+    check("tier: fable -> frontier", tier_of("claude-fable-5-2") == "frontier")
     check("tier: unknown id stays unknown (never guessed)", tier_of("gpt-5.6") == "unknown")
 
     with tempfile.TemporaryDirectory() as td:

@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "retrieved": "2026-11-16",
+  "retrieved": "2026-11-29",
   "hosts": {
     "claude": {
-      "_note": "hosts.claude pins are the 2026-11-16 capability-map ids (claude-opus-5-5 / claude-sonnet-5-5 / claude-haiku-5-5). Grok, Codex, and Copilot rows were aligned to plugins/ai-coding-model-guidance/knowledge/cross-tool-model-lineup-2026.md as re-verified in #1451 (ee923b3d). This pass did not re-probe a live CLI.",
+      "_note": "hosts.claude pins are the 2026-11-16 capability-map ids (claude-opus-5-5 / claude-sonnet-5-5 / claude-haiku-5-5). Grok, Codex, and Copilot rows were aligned to plugins/ai-coding-model-guidance/knowledge/cross-tool-model-lineup-2026.md as re-verified in #1451 (ee923b3d). This pass did not re-probe a live CLI. 2026-11-29: Claude tier pins unchanged; Fable 5.2 (claude-fable-5-2) is the model-catalog escalation pin above Opus 5.5, not a tier here.",
       "fast": "claude-haiku-5-5",
       "balanced": "claude-sonnet-5-5",
       "top": "claude-opus-5-5"
@@ -27,8 +27,8 @@
     },
     "codex": {
       "fast": "gpt-6-luna",
-      "balanced": "gpt-6.1-sol",
-      "top": "gpt-6.1-sol"
+      "balanced": "gpt-6.2-sol",
+      "top": "gpt-6.2-astra"
     },
     "copilot": {
       "fast": "Claude Haiku 5.5",
@@ -38,7 +38,7 @@
   },
   "notes": {
     "grok_distinct": "fast=grok-4.3/low/scanner balanced=grok-4.7/high/architect top=grok-4.7/high/critic. Decision tree in the 2026-11-16 lineup: fast leaf grok-4.3; balanced and top are grok-4.7 (Grok Build default). They share the model and differ on perspective. Effort stays high, the documented Grok 4.7 default (low/medium/high/xhigh). xhigh is documented and not used here. Fast effort stays low; the lineup does not publish a separate effort set for Grok 4.3.",
-    "codex_pro_mode": "reasoning.mode pro on gpt-6.1-sol is not a separate slug. Decision-tree top is GPT-6 Astra, and the 2026-11-16 lineup records no CLI slug for Astra, so hosts.codex.top stays the models-page example default gpt-6.1-sol. Fast is gpt-6-luna. GPT-6.1 Terra (gpt-6.1-terra) is the fast-everyday tier and is not the decision-tree fast leaf.",
+    "codex_pro_mode": "GPT-6.2 Astra and GPT-6.2 Sol shipped 2026-11-17 (openai.com/index/introducing-gpt-6-2-astra-sol). The Codex models page (learn.chatgpt.com/docs/models, fetched 2026-11-29) lists slugs gpt-6.2-astra (hardest work, 272k default context) and gpt-6.2-sol (everyday, 500k default context), so hosts.codex.top now pins the decision-tree flagship Astra by its recorded slug and balanced moves to gpt-6.2-sol. API prices: Astra $8/$40, Sol $2/$10 (unchanged from GPT-6.1 Sol). Fast stays gpt-6-luna. gpt-6.1-sol and gpt-6.1-terra remain listed, not retired. reasoning.mode pro is not a separate slug.",
     "copilot_balanced": "Sonnet 5.5 is the decision-tree balanced leaf; Auto remains the picker footnote",
     "seats": "Thing seats stay Claude; not this map",
     "claude_aliases": "Tier ids under hosts.claude are the 2026-11-16 catalog pins (claude-opus-5-5 / claude-sonnet-5-5 / claude-haiku-5-5). Copilot rows are display names from the same lineup (Claude Haiku 5.5 / Claude Sonnet 5.5 / Claude Opus 5.5), not Claude Code pins."

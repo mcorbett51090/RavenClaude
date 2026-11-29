@@ -6,7 +6,7 @@
     "opus": "claude-opus-5-5",
     "sonnet": "claude-sonnet-5-5",
     "haiku": "claude-haiku-5-5",
-    "fable": "claude-fable-5-1"
+    "fable": "claude-fable-5-2"
   },
   "context_windows": {
     "opus": 1000000,
@@ -21,9 +21,11 @@
     "claude-sonnet-5",
     "claude-haiku-4-5",
     "claude-haiku-4-5-20251001",
-    "claude-fable-5"
+    "claude-fable-5",
+    "claude-fable-5-1"
   ],
   "freshness_notes": {
-    "pins_2026-10-17": "current pins follow the 2026-10-17 Claude API playbook (Opus 5.5 claude-opus-5-5, Sonnet 5.5 claude-sonnet-5-5, Haiku 5.5 claude-haiku-5-5, Fable 5.1 claude-fable-5-1). This session did not re-fetch the live alias table. Opus 5.5 defaults effort to medium, so set effort explicitly. Fable 5.1 is the quality-escalation pin only after Opus at xhigh demonstrably fails; do not pin legacy claude-fable-5 (same sticker price, 4x cache-read price, no per-message effort). The model-fallback ladder may still list Fable as an outage retry; that is not the quality-escalation rule."
+    "pins_2026-10-17": "current pins follow the 2026-10-17 Claude API playbook (Opus 5.5 claude-opus-5-5, Sonnet 5.5 claude-sonnet-5-5, Haiku 5.5 claude-haiku-5-5, Fable 5.1 claude-fable-5-1). This session did not re-fetch the live alias table. Opus 5.5 defaults effort to medium, so set effort explicitly. Fable 5.1 is the quality-escalation pin only after Opus at xhigh demonstrably fails; do not pin legacy claude-fable-5 (same sticker price, 4x cache-read price, no per-message effort). The model-fallback ladder may still list Fable as an outage retry; that is not the quality-escalation rule.",
+    "pins_2026-11-29": "fable moves to claude-fable-5-2 (Fable 5.2, $8/$40 per MTok, 1M context, 128K output, default effort high, adaptive thinking always on), per platform.claude.com/docs/en/models/fable-5-2/whats-new-fable-5-2 fetched 2026-11-29. claude-fable-5-1 is still served at $10/$50 but is now stale here: new escalation work starts at Fable 5.2. Fable 5.2 thinking blocks are model-bound and it rejects forced tool_choice and budget_tokens, so a mid-conversation switch to or from it drops prior reasoning. Opus 5.5 / Sonnet 5.5 / Haiku 5.5 pins unchanged. Rule unchanged: Fable is the quality-escalation pin only after Opus at xhigh demonstrably fails."
   }
 }

@@ -12,7 +12,7 @@ covers:
   - plugins/ravenclaude-core/hooks/handoff-tax-meter.sh
   - plugins/ravenclaude-core/scripts/handoff-tax-meter.py
   - plugins/ravenclaude-core/hooks/tests/test-gate285-handoff-tax-meter.sh
-covers_digest: "sha256:c8021dec3a012eddad53af6c96c42319c2741433b08d74bc9efa0edabf3f46d2"
+covers_digest: "sha256:22f6a3de19b8d8f0735d2044f9a566fed4a2348addb90f01ccbaa7406953e2bb"
 nuance: "`frontier_readonly` fires on `tool_response.resolvedModel` × the basename of `tool_input.subagent_type` (`explore` / `scout`), never on the agent file's `model:` — so `scout` dispatched with a per-call `model: opus` override is flagged while `scout.md` still reads `haiku`, and `architect` on opus is not."
 nuance_evidence:
   measured: 2026-09-14

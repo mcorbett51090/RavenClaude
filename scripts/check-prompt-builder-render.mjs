@@ -293,7 +293,7 @@ if (api) {
     "claude-opus-5-5",
     "claude-sonnet-5-5",
     "claude-haiku-5-5",
-    "claude-fable-5-1",
+    "claude-fable-5-2",
   ];
   const DEFAULT_MODEL = "claude-opus-5-5";
   const modelIds = (api.PB_MODELS || []).map((m) => m.id);

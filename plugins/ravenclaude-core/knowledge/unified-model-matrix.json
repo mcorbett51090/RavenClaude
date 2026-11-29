@@ -3,7 +3,7 @@
   "name": "unified-model-matrix",
   "owner": "ravenclaude-core (domain-neutral, per AGENTS.md house rule 1 -- no per-agent owner)",
   "staleness_tier": "Tier-4",
-  "last_reviewed": "2026-09-16",
+  "last_reviewed": "2026-11-29",
   "review_trigger": "any change to cheap-lane matrix cells, substrate-tier-map.json host rows, model_tier_surfaces / model_matrix.surfaces posture knobs, or Explore/PreCompact/handoff pin readers",
   "claim": "One matrix governs all model/agent/effort routing. Cheap-lane agent×model×effort×budget cells are SSOT; model-tier-delegation role→tier and archival surface pins are rows on this matrix, not parallel doctrines.",
   "claude_alias": {
@@ -46,25 +46,25 @@
     },
     "grok": {
       "fast": {
-        "model": "grok-4.5",
+        "model": "grok-4.3",
         "effort": "low",
         "perspective": "scanner",
         "budget": { "max_turns": 15, "timeout_s": 300 },
-        "source": "substrate-tier-map.json hosts.grok.fast + cheap-lane live-verified 2026-08-26"
+        "source": "substrate-tier-map.json hosts.grok.fast (re-aligned 2026-11-29; budgets from cheap-lane live-verified 2026-08-26)"
       },
       "balanced": {
-        "model": "grok-4.5",
+        "model": "grok-4.7",
         "effort": "high",
         "perspective": "architect",
         "budget": { "max_turns": 30, "timeout_s": 600 },
-        "source": "substrate-tier-map.json hosts.grok.balanced + cheap-lane live-verified 2026-08-26"
+        "source": "substrate-tier-map.json hosts.grok.balanced (re-aligned 2026-11-29; budgets from cheap-lane live-verified 2026-08-26)"
       },
       "top": {
-        "model": "grok-4.6",
+        "model": "grok-4.7",
         "effort": "high",
         "perspective": "critic",
         "budget": { "max_turns": 60, "timeout_s": 1200 },
-        "source": "substrate-tier-map.json hosts.grok.top + cheap-lane live-verified 2026-08-26",
+        "source": "substrate-tier-map.json hosts.grok.top (re-aligned 2026-11-29; budgets from cheap-lane live-verified 2026-08-26)",
         "notes": "Never auto-assigned by router; human explicit only"
       }
     },

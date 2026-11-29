@@ -3,7 +3,7 @@
   "owner": "ravenclaude-core (domain-neutral, per AGENTS.md house rule 1 -- no per-agent owner)",
   "staleness_tier": "Tier-4",
   "review_trigger": "weekly researcher-reminder.yml sweep -- ravenclaude-core is already tier_a_news in .ravenclaude/plugins/sweep-tiers.yaml (no new mechanism); re-verify every model_ref against substrate-tier-map.json and model-catalog.json on any sweep that touches either file",
-  "last_reviewed": "2026-10-09",
+  "last_reviewed": "2026-11-29",
   "sources": [
     {
       "id": "lineup",

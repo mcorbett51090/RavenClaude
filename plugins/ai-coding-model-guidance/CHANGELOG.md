@@ -1,5 +1,12 @@
 # Changelog — ai-coding-model-guidance
 
+## [0.3.25] — 2026-11-29
+
+### Changed
+
+- Codex default moves to **GPT-6.2 Sol** (`gpt-6.2-sol`) and the flagship to **GPT-6.2 Astra** (`gpt-6.2-astra`), both released 2026-11-17 and listed on the Codex models page (fetched 2026-11-29). Lineup gains both rows with prices and sources; GPT-6.1 Sol and GPT-6 Astra are marked prior and still listed. `codex-model-strategist` now starts at GPT-6.2 Sol.
+- Grok re-checked: Grok 4.7 is still the flagship. Copilot's live model list adds GPT-6.2 Astra, GPT-6.2 Sol and Gemini 4 Neon; the supported-models docs page has not caught up, so those are marked verify-at-use.
+
 ## [0.3.24] — 2026-11-16
 
 ### Added

@@ -80,9 +80,9 @@ function selfTest() {
   const xb = resolveTier("codex", "balanced", data);
   const xt = resolveTier("codex", "top", data);
   if (xf.model !== "gpt-6-luna") errors.push("codex fast must be gpt-6-luna");
-  if (xb.model !== "gpt-6.1-sol") errors.push("codex balanced must be gpt-6.1-sol");
-  if (xt.model !== "gpt-6.1-sol")
-    errors.push("codex top stays gpt-6.1-sol until the lineup records a GPT-6 Astra slug");
+  if (xb.model !== "gpt-6.2-sol") errors.push("codex balanced must be gpt-6.2-sol");
+  // The Codex models page records gpt-6.2-astra (2026-11-29), so top pins the flagship.
+  if (xt.model !== "gpt-6.2-astra") errors.push("codex top must be gpt-6.2-astra");
   const pf = resolveTier("copilot", "fast", data);
   const pb = resolveTier("copilot", "balanced", data);
   const pt = resolveTier("copilot", "top", data);
