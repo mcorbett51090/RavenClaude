@@ -3855,7 +3855,7 @@ _THING_MODEL_CHOICES = [
     ("claude-opus-5-5", "Opus 5.5 — most capable"),
     ("claude-sonnet-5-5", "Sonnet 5.5 — balanced"),
     ("claude-haiku-5-5", "Haiku 5.5 — fast / cheap"),
-    ("claude-fable-5-1", "Fable 5.1 — hardest tail"),
+    ("claude-fable-5-2", "Fable 5.2 — hardest tail"),
 ]
 # (seat key, display label, default model) — mirrors thing-decision.py defaults.
 _THING_SEAT_META = [
@@ -9358,7 +9358,7 @@ _JS = r"""
     dev_repo_exempt: false,
   });
   const CR_SEATS = ["forseti", "mimir", "heimdall", "thor"];
-  const CR_MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-1"];
+  const CR_MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"];
 
   /* gate_floor headline control — enum medium | high | extreme, default high. */
   const GATE_FLOORS = ["medium", "high", "extreme"];
@@ -16040,7 +16040,7 @@ function wireHostScopeFilter(root) {
     { id: "claude-opus-5-5", label: "Opus 5.5", divisor: 3.6, hint: "Current catalog Opus. Prefer explicit output shape over stacked CRITICAL/MUST (5.2)." },
     { id: "claude-sonnet-5-5", label: "Sonnet 5.5", divisor: 3.6, hint: "Current catalog Sonnet. Be explicit about the output you want, not emphatic about it." },
     { id: "claude-haiku-5-5", label: "Haiku 5.5", divisor: 4.0, hint: "Divisor 4.0 is the prior Haiku chars-per-token heuristic, unverified for Haiku 5.5. Smaller models can benefit from more explicit, decomposed instructions — heuristic (5.3)." },
-    { id: "claude-fable-5-1", label: "Fable 5.1", divisor: 3.6, hint: "Current catalog Fable 5.1. Use it only after Opus at xhigh demonstrably fails. Thinking depth is the effort parameter, not a prompt phrase (5.4)." },
+    { id: "claude-fable-5-2", label: "Fable 5.2", divisor: 3.6, hint: "Current catalog Fable 5.2. Use it only after Opus at xhigh demonstrably fails. Thinking depth is the effort parameter, not a prompt phrase (5.4)." },
   ];
   var PB_BAND = 0.20; // +/-20% band (claim 4.5); widened on code/CJK content
 

@@ -12,7 +12,7 @@ covers:
   - scripts/check-artifact-budgets.py
   - scripts/generate-dashboards.py
   - scripts/generate-index-dashboard.py
-covers_digest: "sha256:158e38a115f9a415b237de98aea26db4ba02f49f363c4d855f3d1bf1c585acbb"
+covers_digest: "sha256:5ca9fd3773bde7f2566b1470ca454595cd1eccb7c126897ba70082bdfbed3ffb"
 nuance: "`ISLANDED_PANEL_COST` is a flat 2 because the parser reads the payload as CDATA, so `check-dom-budget.py` cannot fire on `learn-payload` no matter how far past 23,861 elements it grows."
 nuance_evidence:
   measured: 2026-08-19

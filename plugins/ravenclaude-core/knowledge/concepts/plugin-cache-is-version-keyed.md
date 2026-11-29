@@ -11,7 +11,7 @@ covers:
   - plugins/ravenclaude-core/.claude-plugin/plugin.json
   - scripts/sync-plugin-versions.py
   - scripts/generate-copilot-plugin.py
-covers_digest: "sha256:45e096ad6d700b2c458fcc3bb9ca486498aaca368d28587d83d8fcee07f22c01"
+covers_digest: "sha256:0cfbbc67c8683c96e855679b5d0d05a6fbfe2e4aecab42ef727e44708b3a92af"
 nuance: "The cache key is the `version` string, never a content hash, so `sync-plugin-versions.py` can report clean while every installed session keeps running the old `hooks/` code."
 nuance_evidence:
   measured: 2026-08-19

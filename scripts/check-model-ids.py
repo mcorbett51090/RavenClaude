@@ -95,15 +95,15 @@ def scan_text(text: str, current: set) -> list:
 def self_test() -> int:
     """Prove the detector's teeth without touching the tree: a stale id is caught,
     a current id is not, and a longer token is not also reported as its stale prefix
-    (dated haiku vs bare haiku; sonnet-5-5 vs sonnet-5; fable-5-1 vs fable-5)."""
+    (dated haiku vs bare haiku; sonnet-5-5 vs sonnet-5; fable-5-2 vs fable-5)."""
     current = set(json.loads(CATALOG.read_text(encoding="utf-8"))["current"].values())
     bad = scan_text('model: "claude-sonnet-4-6"  # and claude-opus-4-7', current)
     good = scan_text(
-        "a: claude-opus-5-5  b: claude-sonnet-5-5  c: claude-haiku-5-5  d: claude-fable-5-1",
+        "a: claude-opus-5-5  b: claude-sonnet-5-5  c: claude-haiku-5-5  d: claude-fable-5-2",
         current,
     )
     prefix = scan_text(
-        "claude-haiku-4-5-20251001 and claude-sonnet-5-5 and claude-fable-5-1",
+        "claude-haiku-4-5-20251001 and claude-sonnet-5-5 and claude-fable-5-2",
         current,
     )
     # Branch-B teeth: the version-first claude-3.x / claude-3-5 dated generation must

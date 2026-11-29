@@ -101,11 +101,11 @@ def self_test() -> int:
     codex_top = resolve_tier("codex", "top", data=data)
     if codex_fast["model"] != "gpt-6-luna":
         errors.append("codex fast must be gpt-6-luna")
-    if codex_bal["model"] != "gpt-6.1-sol":
-        errors.append("codex balanced must be gpt-6.1-sol")
-    # The lineup names GPT-6 Astra as the flagship and records no CLI slug.
-    if codex_top["model"] != "gpt-6.1-sol":
-        errors.append("codex top stays gpt-6.1-sol until the lineup records a GPT-6 Astra slug")
+    if codex_bal["model"] != "gpt-6.2-sol":
+        errors.append("codex balanced must be gpt-6.2-sol")
+    # The Codex models page records gpt-6.2-astra (2026-11-29), so top pins the flagship.
+    if codex_top["model"] != "gpt-6.2-astra":
+        errors.append("codex top must be gpt-6.2-astra")
     copilot_fast = resolve_tier("copilot", "fast", data=data)
     copilot_bal = resolve_tier("copilot", "balanced", data=data)
     copilot_top = resolve_tier("copilot", "top", data=data)

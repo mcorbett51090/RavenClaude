@@ -4,7 +4,7 @@
 
 # Agent routing matrix — task shape → {agent, model, effort tier}
 
-**Last reviewed:** 2026-09-01 · **Owner:** ravenclaude-core (domain-neutral — see `AGENTS.md` house rule 1; no per-agent owner). **Staleness tier:** Tier-4 (fast-churn), matching its own cited sources.
+**Last reviewed:** 2026-11-29 · **Owner:** ravenclaude-core (domain-neutral — see `AGENTS.md` house rule 1; no per-agent owner). **Staleness tier:** Tier-4 (fast-churn), matching its own cited sources.
 
 This file explains [`agent-routing-matrix.json`](agent-routing-matrix.json) — a host-agnostic
 routing table that answers, given a task's shape, *which agent, which model tier, and why* — so any

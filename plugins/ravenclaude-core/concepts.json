@@ -3025,7 +3025,7 @@
         "scripts/sync-plugin-versions.py",
         "scripts/generate-copilot-plugin.py"
       ],
-      "covers_digest": "sha256:45e096ad6d700b2c458fcc3bb9ca486498aaca368d28587d83d8fcee07f22c01",
+      "covers_digest": "sha256:0cfbbc67c8683c96e855679b5d0d05a6fbfe2e4aecab42ef727e44708b3a92af",
       "nuance": "The cache key is the `version` string, never a content hash, so `sync-plugin-versions.py` can report clean while every installed session keeps running the old `hooks/` code.",
       "nuance_evidence": {
         "measured": "2026-08-19",
@@ -3597,7 +3597,7 @@
         "scripts/generate-dashboards.py",
         "scripts/generate-index-dashboard.py"
       ],
-      "covers_digest": "sha256:158e38a115f9a415b237de98aea26db4ba02f49f363c4d855f3d1bf1c585acbb",
+      "covers_digest": "sha256:5ca9fd3773bde7f2566b1470ca454595cd1eccb7c126897ba70082bdfbed3ffb",
       "nuance": "`ISLANDED_PANEL_COST` is a flat 2 because the parser reads the payload as CDATA, so `check-dom-budget.py` cannot fire on `learn-payload` no matter how far past 23,861 elements it grows.",
       "nuance_evidence": {
         "measured": "2026-08-19",
@@ -3942,7 +3942,7 @@
         "plugins/ravenclaude-core/knowledge/agent-routing-matrix.schema.json",
         "plugins/ravenclaude-core/knowledge/agent-routing-matrix.md"
       ],
-      "covers_digest": "sha256:18b6d98198e92c7207bb7a3a006e67f4475d5c3416be217a4e82b4a075211652",
+      "covers_digest": "sha256:351a923a0bbf40591d2f5e1e76f7c84a3c687600f670fe923607488495baaf46",
       "nuance": "Deriving the ban-list from every leaf string in the cited files bans ordinary English words (the grok lane's own 'high'/'low'/'architect'/'scanner') and the source's own retrieval date -- contradicting the artifact's own citation requirement.",
       "nuance_evidence": {
         "measured": "2026-09-01",
@@ -4577,7 +4577,7 @@
         "plugins/ravenclaude-core/scripts/handoff-tax-meter.py",
         "plugins/ravenclaude-core/hooks/tests/test-gate285-handoff-tax-meter.sh"
       ],
-      "covers_digest": "sha256:c8021dec3a012eddad53af6c96c42319c2741433b08d74bc9efa0edabf3f46d2",
+      "covers_digest": "sha256:22f6a3de19b8d8f0735d2044f9a566fed4a2348addb90f01ccbaa7406953e2bb",
       "nuance": "`frontier_readonly` fires on `tool_response.resolvedModel` × the basename of `tool_input.subagent_type` (`explore` / `scout`), never on the agent file's `model:` — so `scout` dispatched with a per-call `model: opus` override is flagged while `scout.md` still reads `haiku`, and `architect` on opus is not.",
       "nuance_evidence": {
         "measured": "2026-09-14",

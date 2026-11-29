@@ -3,7 +3,7 @@
 **SSOT** for every model / agent / effort routing decision in ravenclaude-core.
 Machine form: [`unified-model-matrix.json`](unified-model-matrix.json) (+ [`unified-model-matrix.schema.json`](unified-model-matrix.schema.json)).
 
-**Last reviewed:** 2026-10-13 · **Owner:** ravenclaude-core (domain-neutral).
+**Last reviewed:** 2026-11-29 · **Owner:** ravenclaude-core (domain-neutral).
 
 > **NOT `agent-routing-matrix`.** UMM answers *which tier × surface cell* (fast/balanced/top + archival pins + cheap-lane cells). Host/task-shape recommendations live in [`agent-routing-matrix.md`](agent-routing-matrix.md). Nav: [`routing-map.md`](routing-map.md).
 
@@ -23,9 +23,9 @@ There is **one** matrix. Today's cheap-lane **agent × model × effort × budget
 
 | Tier | Claude | Grok (model / effort / perspective · budget) | Copilot (honesty) |
 |---|---|---|---|
-| `fast` | haiku | grok-4.5 / low / scanner · 15 turns / 300s | `--model auto`; **no `--effort`** with auto — timeout 300s only unless pinned |
-| `balanced` | sonnet | grok-4.5 / high / architect · 30 turns / 600s | same auto limit; timeout 600s |
-| `top` | opus | grok-4.6 / high / critic · 60 turns / 1200s (never auto-assigned) | same auto limit; timeout 1200s |
+| `fast` | haiku | grok-4.3 / low / scanner · 15 turns / 300s | `--model auto`; **no `--effort`** with auto — timeout 300s only unless pinned |
+| `balanced` | sonnet | grok-4.7 / high / architect · 30 turns / 600s | same auto limit; timeout 600s |
+| `top` | opus | grok-4.7 / high / critic · 60 turns / 1200s (never auto-assigned) | same auto limit; timeout 1200s |
 
 Grok cells come from [`substrate-tier-map.json`](substrate-tier-map.json) (same map FORGE uses). Copilot effort honesty is live-verified (2026-08-26) — see cheap-lane skill nuance.
 

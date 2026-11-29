@@ -2,6 +2,18 @@
 
 All notable changes to the `ravenclaude-core` plugin. Versioning is semver; the `version` field in `.claude-plugin/plugin.json` (mirrored in the marketplace catalog) is the authoritative source of truth, and this file tracks the user-visible arc. Larger architectural narratives live in [`CLAUDE.md`](CLAUDE.md) milestones; this file is the scannable per-version log.
 
+## 0.365.1 — 2026-11-29
+
+### Changed
+- **Model matrix refresh.** `model-catalog.json` pins Fable 5.2 (`claude-fable-5-2`)
+  as the escalation model; `claude-fable-5-1` moves to `stale`, and the dashboard
+  seat pickers, the balanced posture's fallback ladder and the handoff-tax self-test
+  follow. `substrate-tier-map.json` pins Codex balanced `gpt-6.2-sol` and top
+  `gpt-6.2-astra` (Codex models page now records the Astra slug); both validators
+  updated. `unified-model-matrix` Grok cells re-aligned to the tier map they cite
+  (grok-4.3 / grok-4.7 / grok-4.7, were grok-4.5 / 4.5 / 4.6). Review dates bumped
+  on the agent-routing and unified matrices.
+
 ## 0.364.0 — 2026-11-13
 
 ### Fixed
