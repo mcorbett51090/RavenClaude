@@ -2,6 +2,12 @@
 
 All notable changes to the `ravenclaude-core` plugin. Versioning is semver; the `version` field in `.claude-plugin/plugin.json` (mirrored in the marketplace catalog) is the authoritative source of truth, and this file tracks the user-visible arc. Larger architectural narratives live in [`CLAUDE.md`](CLAUDE.md) milestones; this file is the scannable per-version log.
 
+## 0.365.2 — 2026-12-09
+
+### Changed
+- Claude Code sessions and their newly spawned agents get a read-only guide to visible deny/ask rules and dashboard guardrails before taking action. Human-only confirmations stay human; a denied action is not retried through a different route. No permission, enforcement, or Stop behavior changes.
+- Copilot sessions and supported subagents receive the saved dashboard intent through native hook output. Repo-wide instructions keep the policy visible and require a fresh check before sensitive work. Vendored installations generate portable hook paths without increasing privileges.
+
 ## 0.365.1 — 2026-11-29
 
 ### Changed

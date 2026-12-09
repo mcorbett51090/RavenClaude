@@ -229,6 +229,9 @@ _SKIP = {
 # (spectate-emit) wire on Gemini's mapped lanes; remaining lifecycle gaps stay
 # explicitly skipped.
 _SKIP_EVENT = {
+    ("capability-orientation.sh", "SubagentStart"): (
+        "Gemini has no verified SubagentStart context-injection lane."
+    ),
     ("spectate-emit.sh", "SubagentStart"): (
         "SubagentStart. Gemini exposes no verified subagent hook event on the "
         "pages checked. Other emit lanes wire."

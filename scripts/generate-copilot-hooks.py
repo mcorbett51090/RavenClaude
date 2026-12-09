@@ -138,9 +138,8 @@ _EVENT_MODE = {
     # not normalise lowercase tool names the way bash-pretool does, so a failure
     # lands on its own `tool-<name>` node rather than joining tool.pre's.
     "PostToolUseFailure": "posttoolfailure",
-    # SubagentStart — observe/audit only. Adapter mode is fail-safe (discards
-    # stdout + exit code). Needed so multi-event observe hooks like
-    # spectate-emit.sh can register under SubagentStart without a full skip.
+    # SubagentStart — capability orientation can inject read-only context;
+    # the adapter keeps other registered hooks observe-only.
     "SubagentStart": "subagentstart",
     # SubagentStop — Copilot Chat documents SubagentStop; CLI fixed
     # subagentStart/subagentStop firing in 1.0.52 [docs-verified 2026-09-01 /
@@ -527,6 +526,7 @@ def main(argv: list) -> int:
     ap.add_argument("--adapter", default="<ADAPTER>")
     ap.add_argument("--hooks-dir", default="<HOOKS>")
     ap.add_argument("--out")
+    ap.add_argument("--cwd", default="", help="optional hook cwd relative to repository root")
     ap.add_argument(
         "--check",
         action="store_true",
@@ -536,6 +536,10 @@ def main(argv: list) -> int:
 
     try:
         cfg, wired, skipped = build(args.adapter, args.hooks_dir)
+        if args.cwd:
+            for entries in cfg["hooks"].values():
+                for entry in entries:
+                    entry["cwd"] = args.cwd
     except ValueError as exc:
         print(f"copilot-hooks: {exc}", file=sys.stderr)
         return 1
