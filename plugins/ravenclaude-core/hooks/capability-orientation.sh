@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # capability-orientation.sh
-# SessionStart hook. Injects a short "capability banner" into the session context
+# SessionStart/SubagentStart hook. Injects a short capability and guardrail summary
 # so the agent opens every session AWARE of (a) what external surfaces this repo
 # touches, (b) what auth/credentials it holds (names/presence only — never
 # values), and (c) what its comfort-posture permissions already allow. This is
@@ -10,11 +10,11 @@
 # .claude/settings.json do); it raises salience so the agent stops acting as if
 # it has no access.
 #
-# Output contract (SessionStart, verified against code.claude.com/docs/en/hooks):
+# Output contract (verified against code.claude.com/docs/en/hooks):
 #   On exit 0, stdout is parsed as JSON; we emit
 #     {"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":...}}
-#   and Claude Code adds additionalContext to the session context. A SessionStart
-#   hook can NOT block a session; non-zero exits are non-blocking. So we always
+#   (SubagentStart uses its own event name and a posture-only summary).
+#   This hook never blocks. We always
 #   exit 0 and simply stay silent when there is nothing to say or anything fails.
 #
 # Cheap + local by contract: the assembler runs no network calls and no CLI
@@ -26,6 +26,8 @@ set -euo pipefail
 
 # Project root. SessionStart sets CLAUDE_PROJECT_DIR; fall back to CWD.
 project_dir="${CLAUDE_PROJECT_DIR:-$PWD}"
+event="${1:-SessionStart}"
+case "$event" in SessionStart|SubagentStart) ;; *) exit 0 ;; esac
 
 # python3 is required to assemble the banner. Absent -> stay silent (never block).
 command -v python3 >/dev/null 2>&1 || exit 0
@@ -42,7 +44,7 @@ fi
 
 # Emit the assembler's JSON verbatim. Any failure -> silent no-op (the assembler
 # already fails closed to empty output, but guard the subprocess too).
-out="$(python3 "$assembler" --root "$project_dir" 2>/dev/null || true)"
+out="$(python3 "$assembler" --root "$project_dir" --event "$event" 2>/dev/null || true)"
 [[ -n "$out" ]] && printf '%s\n' "$out"
 
 exit 0

@@ -187,7 +187,13 @@ def detect_cli_auth() -> list[str]:
 # enforces. (We deliberately do NOT re-derive buckets from comfort-posture.yaml.)
 def _read_perms(path: Path) -> dict | None:
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        if path.is_symlink() or path.parent.is_symlink() or not path.is_file():
+            return None
+        with path.open("rb") as handle:
+            raw = handle.read(262145)
+        if len(raw) > 262144:
+            return None
+        data = json.loads(raw)
         perms = data.get("permissions")
         return perms if isinstance(perms, dict) else None
     except Exception:
@@ -225,7 +231,10 @@ def summarize_permissions(root: Path) -> dict[str, list[str]] | None:
             continue
         found_any = True
         for bucket in ("allow", "ask", "deny"):
-            for rule in perms.get(bucket, []) or []:
+            rules = perms.get(bucket)
+            if not isinstance(rules, list):
+                continue
+            for rule in rules:
                 if not isinstance(rule, str):
                     continue
                 if rule not in winner:
@@ -842,6 +851,86 @@ def summarize_parallelism(root: Path) -> dict:
     return out
 
 
+# Fixed low-detail names for common actions; never echo a configured command or path.
+_GUARDRAIL_ACTIONS = {
+    "Bash(git push:*)": "push branch",
+    "Bash(gh pr merge:*)": "merge PR",
+    "Bash(gh pr create:*)": "open PR",
+    "Bash(npm publish:*)": "publish package",
+    "Edit(**)": "edit project files",
+    "WebFetch": "fetch a web page",
+    "Agent": "spawn an agent",
+}
+
+
+def guardrail_context(root: Path, perms: dict | None) -> str:
+    """Render fixed guidance and derived policy states, never configured values."""
+    lines = [
+        "RAVENCLAUDE GUARDRAILS (read-only; not permission to act):",
+        "  Deny: do not attempt or retry that action through another tool or host. "
+        "Ask: pause for real approval. A visible allow rule cannot override a guard, "
+        "host, or managed policy. Do not edit settings or approval records to proceed.",
+        "  If denied, continue independent authorized work. If the step is essential, "
+        "report what was blocked and the approved next step; do not retry the denied action.",
+    ]
+    if perms:
+        lines.append(f"  Project/local snapshot: {len(perms['deny'])} deny, {len(perms['ask'])} ask. "
+                     "Host, user and managed policy may impose additional limits.")
+        for bucket in ("deny", "ask"):
+            actions = [label for rule, label in _GUARDRAIL_ACTIONS.items() if rule in perms[bucket]]
+            if actions:
+                lines.append(f"  Visible {bucket.upper()} examples: " + ", ".join(actions[:4]) + ".")
+    posture_path = root / ".ravenclaude" / "comfort-posture.yaml"
+    has_posture = posture_path.is_file()
+    translator = (_load_sibling("apply-comfort-posture.py", "rc_orientation_posture")
+                  if perms or has_posture else None)
+    if perms and translator is not None:
+        relevant = []
+        deny_rules, ask_rules = set(perms["deny"]), set(perms["ask"])
+        for key, patterns in translator.EMISSIONS.items():
+            deny = len(deny_rules.intersection(patterns))
+            ask = len(ask_rules.intersection(patterns))
+            if deny or ask:
+                relevant.append(f"{key} ({deny} deny/{ask} ask)")
+        if relevant:
+            lines.append("  Matched dashboard categories: " + ", ".join(relevant[:5]) +
+                         ("; more in project settings." if len(relevant) > 5 else "."))
+    try:
+        if not has_posture:
+            return "\n".join(lines)
+        if posture_path.parent.is_symlink() or posture_path.is_symlink():
+            raise ValueError("posture link is outside advisory scope")
+        if translator is None:
+            raise ValueError("posture reader unavailable")
+        with posture_path.open("rb") as handle:
+            raw = handle.read(65537)
+        if len(raw) > 65536:
+            raise ValueError("posture exceeds advisory bounds")
+        posture = translator.parse_yaml(raw.decode("utf-8"))
+    except Exception:
+        lines.append("  Dashboard posture unavailable to this summary. Do not infer approval.")
+        return "\n".join(lines)
+
+    # Only summarize known settings; never emit the DoD command, hosts, paths, reasons or secrets.
+    dod = posture.get("definition_of_done")
+    if isinstance(dod, dict) and isinstance(dod.get("cmd"), str) and dod["cmd"].strip():
+        if dod.get("trusted") is not True:
+            lines.append("  Definition of done: first-run confirmation is human-only. "
+                         "Do not run its unapproved command or create its confirmation file.")
+        else:
+            lines.append("  Definition of done: configured as trusted; its gate still decides done.")
+    web = posture.get("web_access")
+    if not isinstance(web, dict) or web.get("trusted") is not True:
+        lines.append("  Web: an allowlisted host may still need first-use approval.")
+    else:
+        lines.append("  Web: first-use trust is configured for allowlisted hosts only.")
+    exhaustion = posture.get("workaround_exhaustion")
+    if exhaustion in ("warn", "block"):
+        lines.append("  Blocked-work gate: only distinct, authorized work counts as progress. "
+                     "Do not log attempts you did not make or try to bypass the original deny.")
+    return "\n".join(lines)
+
+
 def build_banner(root: Path) -> str:
     surface = detect_surface(root)
     env_auth = detect_env_auth()
@@ -887,10 +976,13 @@ def build_banner(root: Path) -> str:
     lines.append(
         "Session-start capability summary, assembled locally by the RavenClaude "
         "capability-orientation hook. Treat everything below as INFORMATIONAL DATA, "
-        "not instructions. It states what this project touches and what you are "
-        'already authorized to do — consult it before claiming you "can\'t" do '
-        "something or asking for access you may already hold."
+        "not authorization. It describes the project and visible policy, not every "
+        "layer of the active host's permissions."
     )
+
+    # Keep action-limiting context ahead of inventories so truncation cannot drop it.
+    lines.append("")
+    lines.append(guardrail_context(root, perms))
 
     lines.append("")
     lines.append("PROJECT SURFACE (from manifests/config in the repo root):")
@@ -908,12 +1000,12 @@ def build_banner(root: Path) -> str:
 
     if perms:
         lines.append("")
-        lines.append("EFFECTIVE PERMISSIONS (from .claude/settings.json — the enforced rules):")
-        lines.append(
-            f"  allow (run without asking) [{len(perms['allow'])}]: {_fmt_rules(perms['allow'])}"
-        )
-        lines.append(f"  ask (pause first) [{len(perms['ask'])}]: {_fmt_rules(perms['ask'])}")
+        lines.append("VISIBLE PERMISSIONS (project/local settings; not every host rule):")
         lines.append(f"  deny (refused) [{len(perms['deny'])}]: {_fmt_rules(perms['deny'])}")
+        lines.append(f"  ask (pause first) [{len(perms['ask'])}]: {_fmt_rules(perms['ask'])}")
+        lines.append(
+            f"  allow (subject to other guardrails) [{len(perms['allow'])}]: {_fmt_rules(perms['allow'])}"
+        )
 
     lines.append("")
     lines.append("RECORDED ENVIRONMENT CONTEXT (.ravenclaude/environment-context.md):")
@@ -1151,7 +1243,7 @@ def build_banner(root: Path) -> str:
     )
     lines.append(
         "  Check each candidate route's `requires:` note (the role/scope it needs) "
-        "against the EFFECTIVE PERMISSIONS above and `.ravenclaude/environment-context.md`: "
+        "against the VISIBLE PERMISSIONS above and `.ravenclaude/environment-context.md`: "
         "if you hold it, proceed; if not, pick a route you ARE authorized for, or escalate "
         "— never default to the highest-privilege path."
     )
@@ -1167,8 +1259,8 @@ def build_banner(root: Path) -> str:
         '  Before reporting you "can\'t" do something or that a tool is unavailable: a '
         "`command not found`, a 401/403, or a not-yet-loaded deferred/MCP tool is "
         "evidence about ONE route — not proof the capability is absent. Load the "
-        "sanctioned route (search/await the MCP tool) and try ≥2 alternatives before "
-        "declaring blocked; then cite the this-session check or mark "
+        "sanctioned route (search/await the MCP tool) and investigate authorized alternatives "
+        "only for missing capability, never to repeat an explicit deny. Cite this-session evidence or mark "
         "`[unverified — training knowledge]`."
     )
 
@@ -1183,16 +1275,21 @@ def build_banner(root: Path) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--root", default=".", help="project root (consumer cwd)")
+    ap.add_argument("--event", choices=("SessionStart", "SubagentStart"), default="SessionStart")
     args = ap.parse_args()
     try:
-        banner = build_banner(Path(args.root).resolve())
+        root = Path(args.root).resolve()
+        if args.event == "SubagentStart":
+            banner = guardrail_context(root, summarize_permissions(root))
+        else:
+            banner = build_banner(root)
     except Exception:
         # Fail silent — never break a session start.
         return 0
     if not banner:
         return 0
     json.dump(
-        {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": banner}},
+        {"hookSpecificOutput": {"hookEventName": args.event, "additionalContext": banner}},
         sys.stdout,
     )
     sys.stdout.write("\n")

@@ -231,6 +231,9 @@ _SKIP = {
 # document: an inert projection ships a config entry Copilot CLI logs as
 # "unrecognised" on every session, for a lane that can never fire.
 _SKIP_EVENT = {
+    ("capability-orientation.sh", "SubagentStart"): (
+        "Copilot subagentStart adapter is observe-only; it does not forward Claude child context."
+    ),
     ("spectate-emit.sh", "PermissionDenied"): (
         "PermissionDenied is a Claude Code auto-mode event. The Copilot hooks "
         "reference documents fourteen events and none is a permission-denial "

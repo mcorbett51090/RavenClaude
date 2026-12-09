@@ -232,6 +232,9 @@ _SKIP = {
 # Stop / Bash-PreToolUse / afterFileEdit / PreCompact / SubagentStart project
 # while PermissionRequest stays explicitly skipped (Spectate v0.9).
 _SKIP_EVENT = {
+    ("capability-orientation.sh", "SubagentStart"): (
+        "Cursor subagentStart adapter is permission-only; it does not forward Claude child context."
+    ),
     ("spectate-emit.sh", "PermissionRequest"): (
         "PermissionRequest. Cursor third-party hooks table marks PermissionRequest "
         "unsupported `[docs-verified 2026-10-11 — cursor.com/docs/reference/third-party-hooks]` "
