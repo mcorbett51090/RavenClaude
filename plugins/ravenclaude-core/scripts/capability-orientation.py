@@ -863,7 +863,7 @@ _GUARDRAIL_ACTIONS = {
 }
 
 
-def guardrail_context(root: Path, perms: dict | None) -> str:
+def guardrail_context(root: Path, perms: dict | None, *, copilot: bool = False) -> str:
     """Render fixed guidance and derived policy states, never configured values."""
     lines = [
         "RAVENCLAUDE GUARDRAILS (read-only; not permission to act):",
@@ -873,6 +873,10 @@ def guardrail_context(root: Path, perms: dict | None) -> str:
         "  If denied, continue independent authorized work. If the step is essential, "
         "report what was blocked and the approved next step; do not retry the denied action.",
     ]
+    if copilot:
+        lines.append("  Copilot's live tools, approvals, sandbox and managed policies still decide. "
+                     "Before a sensitive step, recheck the saved project posture; a startup snapshot "
+                     "can be stale. Do not read private permission stores or probe by attempting a write.")
     if perms:
         lines.append(f"  Project/local snapshot: {len(perms['deny'])} deny, {len(perms['ask'])} ask. "
                      "Host, user and managed policy may impose additional limits.")
@@ -897,6 +901,8 @@ def guardrail_context(root: Path, perms: dict | None) -> str:
                          ("; more in project settings." if len(relevant) > 5 else "."))
     try:
         if not has_posture:
+            if copilot:
+                lines.append("  No saved project dashboard posture was found. Do not infer permission.")
             return "\n".join(lines)
         if posture_path.parent.is_symlink() or posture_path.is_symlink():
             raise ValueError("posture link is outside advisory scope")
@@ -907,6 +913,22 @@ def guardrail_context(root: Path, perms: dict | None) -> str:
         if len(raw) > 65536:
             raise ValueError("posture exceeds advisory bounds")
         posture = translator.parse_yaml(raw.decode("utf-8"))
+        if copilot:
+            # This is the Dashboard's intent, not Copilot's CLI flags or live permission service.
+            if posture.get("schema_version") == 5:
+                emitted = translator.compute_emission_v5(posture)
+                effective = translator.compute_effective_v5(emitted)
+                categories = {bucket: [rule for rule, state in effective.items() if state == bucket]
+                              for bucket in ("allow", "ask", "deny")}
+            else:
+                categories = translator.compute_emission(posture)
+            lines.append("  Saved dashboard intent (not effective Copilot permissions): " +
+                         ", ".join(f"{len(categories[bucket])} {bucket}" for bucket in ("deny", "ask", "allow")) + ".")
+            for bucket in ("deny", "ask", "allow"):
+                names = [label for rule, label in _GUARDRAIL_ACTIONS.items()
+                         if rule in categories[bucket]]
+                if names:
+                    lines.append(f"  Dashboard {bucket.upper()} examples: " + ", ".join(names[:4]) + ".")
     except Exception:
         lines.append("  Dashboard posture unavailable to this summary. Do not infer approval.")
         return "\n".join(lines)
@@ -931,11 +953,12 @@ def guardrail_context(root: Path, perms: dict | None) -> str:
     return "\n".join(lines)
 
 
-def build_banner(root: Path) -> str:
+def build_banner(root: Path, *, copilot: bool = False) -> str:
     surface = detect_surface(root)
     env_auth = detect_env_auth()
     cli_auth = detect_cli_auth()
-    perms = summarize_permissions(root)
+    # Claude-specific settings.json is not the permission service for Copilot.
+    perms = None if copilot else summarize_permissions(root)
     envctx = summarize_env_context(root)
     runtime = summarize_runtime_activity(root)
     run_cfg = summarize_run_config(root)
@@ -982,7 +1005,7 @@ def build_banner(root: Path) -> str:
 
     # Keep action-limiting context ahead of inventories so truncation cannot drop it.
     lines.append("")
-    lines.append(guardrail_context(root, perms))
+    lines.append(guardrail_context(root, perms, copilot=copilot))
 
     lines.append("")
     lines.append("PROJECT SURFACE (from manifests/config in the repo root):")
@@ -1243,7 +1266,7 @@ def build_banner(root: Path) -> str:
     )
     lines.append(
         "  Check each candidate route's `requires:` note (the role/scope it needs) "
-        "against the VISIBLE PERMISSIONS above and `.ravenclaude/environment-context.md`: "
+        "against the guardrails above and `.ravenclaude/environment-context.md`: "
         "if you hold it, proceed; if not, pick a route you ARE authorized for, or escalate "
         "— never default to the highest-privilege path."
     )
@@ -1275,21 +1298,30 @@ def build_banner(root: Path) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--root", default=".", help="project root (consumer cwd)")
-    ap.add_argument("--event", choices=("SessionStart", "SubagentStart"), default="SessionStart")
+    ap.add_argument("--event", choices=("SessionStart", "SubagentStart",
+                                        "CopilotSessionStart", "CopilotSubagentStart"),
+                    default="SessionStart")
     args = ap.parse_args()
     try:
         root = Path(args.root).resolve()
-        if args.event == "SubagentStart":
-            banner = guardrail_context(root, summarize_permissions(root))
+        copilot = args.event.startswith("Copilot")
+        event = args.event.removeprefix("Copilot")
+        if copilot:
+            # A session can start in a subdirectory or a linked Git worktree.
+            # Locate the nearest repo root without running Git or reading any Git data.
+            root = next((p for p in (root, *root.parents[:16]) if (p / ".git").exists()), root)
+        if event == "SubagentStart":
+            banner = guardrail_context(root, None if copilot else summarize_permissions(root),
+                                       copilot=copilot)
         else:
-            banner = build_banner(root)
+            banner = build_banner(root, copilot=copilot)
     except Exception:
         # Fail silent — never break a session start.
         return 0
     if not banner:
         return 0
     json.dump(
-        {"hookSpecificOutput": {"hookEventName": args.event, "additionalContext": banner}},
+        {"hookSpecificOutput": {"hookEventName": event, "additionalContext": banner}},
         sys.stdout,
     )
     sys.stdout.write("\n")

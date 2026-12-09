@@ -825,7 +825,8 @@ def build_agents_md() -> str:
         "---\n"
         "\n"
     )
-    return banner + section + "\n" + DASHBOARD_BLOCK + AGENT_CI_BLOCK + RELAY_MODE_BLOCK
+    permissions = read_text(CORE_DIR / "templates" / "copilot-permission-discipline.md")
+    return banner + permissions.rstrip() + "\n\n" + section + "\n" + DASHBOARD_BLOCK + AGENT_CI_BLOCK + RELAY_MODE_BLOCK
 
 
 def generate() -> dict[str, str]:

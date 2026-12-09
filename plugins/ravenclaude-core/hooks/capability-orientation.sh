@@ -27,7 +27,7 @@ set -euo pipefail
 # Project root. SessionStart sets CLAUDE_PROJECT_DIR; fall back to CWD.
 project_dir="${CLAUDE_PROJECT_DIR:-$PWD}"
 event="${1:-SessionStart}"
-case "$event" in SessionStart|SubagentStart) ;; *) exit 0 ;; esac
+case "$event" in SessionStart|SubagentStart|CopilotSessionStart|CopilotSubagentStart) ;; *) exit 0 ;; esac
 
 # python3 is required to assemble the banner. Absent -> stay silent (never block).
 command -v python3 >/dev/null 2>&1 || exit 0
