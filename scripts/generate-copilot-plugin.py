@@ -67,6 +67,7 @@ STORAGE_SECTION_HEADER = (
 # implying enforcement it does not have. Same class of gap as the two above —
 # invisible until a confident wrong cause has already been acted on.
 CAUSE_FLOOR_SECTION_HEADER = "## Naming a cause (the portable floor)"
+WORKTREE_SECTION_HEADER = "## Naming agent branches and worktrees"
 
 # "Launch the dashboard" directive appended to copilot/AGENTS.md. The `/dashboard`
 # slash command is Claude-Code-only and does not exist in Copilot CLI, so without
@@ -801,6 +802,7 @@ def build_agents_md() -> str:
     # where no other CLI looks has produced nothing the next tool can use.
     section = section.rstrip() + "\n\n" + extract_section(root_agents, STORAGE_SECTION_HEADER)
     section = section.rstrip() + "\n\n" + extract_section(root_agents, CAUSE_FLOOR_SECTION_HEADER)
+    section = section.rstrip() + "\n\n" + extract_section(root_agents, WORKTREE_SECTION_HEADER)
     banner = (
         "# ravenclaude-core — Copilot grounding instructions\n"
         "\n"
