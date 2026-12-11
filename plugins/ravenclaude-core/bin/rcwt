@@ -123,12 +123,23 @@ if added:
 PY
 }
 
+# Validate spelling only; the caller picks words that describe the task.
+_rcwt_valid_task() {
+  local LC_ALL=C
+  [ "${#1}" -ge 2 ] && [ "${#1}" -le 41 ] && [[ "$1" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]
+}
+
 cmd="${1:-}"
 shift || true
 
 case "$cmd" in
   new)
     task="${1:?usage: rcwt new <task> [base-branch]}"
+    # Only new worktrees adopt the new spelling; existing lanes can still be listed and removed.
+    if ! _rcwt_valid_task "$task"; then
+      echo "rcwt: task must be a short lowercase hyphenated name (2–41 characters), e.g. issue-123-fix-auth-refresh." >&2
+      exit 2
+    fi
     base="${2:-main}"
     # ⛔ The base is handed to `git fetch`, which parses a leading '-' as an
     # option even after the remote name — '--upload-pack=<cmd>' runs <cmd>.
@@ -140,6 +151,10 @@ case "$cmd" in
     }
     dest="$WT_ROOT/$task"
     branch="forge/$task"
+    if [ -e "$dest" ] || [ -L "$dest" ] || git -C "$PRIMARY" show-ref --verify --quiet "refs/heads/$branch"; then
+      echo "rcwt: worktree path or branch already exists: $dest ($branch). Verify who owns it before resuming or pick a distinct task name." >&2
+      exit 2
+    fi
     mkdir -p "$WT_ROOT"
     git -C "$PRIMARY" fetch --prune origin -- "$base"
     git -C "$PRIMARY" worktree add "$dest" -b "$branch" "origin/$base"
