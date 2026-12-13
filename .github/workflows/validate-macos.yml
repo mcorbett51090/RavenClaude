@@ -191,7 +191,10 @@ jobs:
           # Balance only — a suite missing here is still scheduled (DEFAULT). Seconds
           # on a Linux runner; macOS is slower by a roughly uniform factor.
           WEIGHT = {
-              "hooks": 138, "ratchet": 121, "tribunal": 48, "portal": 46,
+              # hooks/hooks2/directory: split 2026-12-13 (see validate-marketplace.yml);
+              # the macOS numbers are the old `hooks` 138 divided by the Linux ratio,
+              # and `directory` (Gate 301) was inside `core`'s 13 here. Balance only.
+              "hooks": 78, "hooks2": 60, "directory": 13, "ratchet": 121, "tribunal": 48, "portal": 46,
               "inventory": 30, "claims": 27, "security": 27, "handoff": 26,
               "core": 13, "hosts": 13, "forge": 10, "format": 10, "streams": 7,
               "convergence": 3, "forms": 3, "lint": 2, "macos": 2, "wireframe": 1,
