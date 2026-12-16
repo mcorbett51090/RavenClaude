@@ -6,7 +6,7 @@
 
 **Do**
 - Reconcile IC by pair and currency before the elimination run ([`../knowledge/account-reconciliation-and-controls.md`](../knowledge/account-reconciliation-and-controls.md) §3).
-- Use the entry library in [`../templates/elimination-entry-templates.md`](../templates/elimination-entry-templates.md); run the post-run checks.
+- Use the entry library in [`../templates/consolidation-templates.md#part-a-elimination-entry-templates-consolidation`](../templates/consolidation-templates.md#part-a-elimination-entry-templates-consolidation); run the post-run checks.
 - Show an "Elimination Net Check" and "IC Residual After Elims" measure on every consolidated dashboard.
 
 **Don't**

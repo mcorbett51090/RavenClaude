@@ -5,7 +5,7 @@
 **Why.** Acquisitions, reorganizations and policy conformity change mappings and ownership mid-year. Overwriting them silently restates history; the audit trail breaks and nobody can reproduce last quarter's pack. Measurement-period PPA adjustments have the same need for a dated log ([PwC BCG 2.9](https://viewpoint.pwc.com/dt/us/en/pwc/accounting_guides/business_combination/business_combination__28_US/chapter_2_acquisitio_US/29_measurement_perio_US.html)).
 
 **Do**
-- Use the spec in [`../templates/coa-and-entity-mapping-spec.md`](../templates/coa-and-entity-mapping-spec.md); compute effective ownership from the dated ownership table.
+- Use the spec in [`../templates/consolidation-templates.md#part-d-coa--entity-mapping-specification-cross-erp`](../templates/consolidation-templates.md#part-d-coa--entity-mapping-specification-cross-erp); compute effective ownership from the dated ownership table.
 - Record every mapping change with reason, affected periods and a restatement decision.
 
 **Don't**

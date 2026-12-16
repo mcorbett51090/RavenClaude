@@ -4,7 +4,7 @@
 
 ## Inputs and mapping
 - Entity TB extracted ≠ ERP TB for the same period (stale or partial extract) → [reporting data model §8](consolidation-reporting-data-model.md)
-- Source accounts with balances but no mapping; mapping edited in place with no version → [mapping spec](../templates/coa-and-entity-mapping-spec.md)
+- Source accounts with balances but no mapping; mapping edited in place with no version → [mapping spec](../templates/consolidation-templates.md#part-d-coa--entity-mapping-specification-cross-erp)
 - Project margin doesn't reconcile to GL revenue/cost → [post-merger integration §3](post-merger-finance-integration.md)
 
 ## Consolidation arithmetic

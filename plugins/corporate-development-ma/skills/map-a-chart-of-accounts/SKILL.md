@@ -14,7 +14,7 @@ Statement line, section, sign, translation rate type, cash-flow category, IC fla
 Per ERP, the entity key, natural account and any second segment (org, department, project type). ERP specifics: [`../../knowledge/erp-deltek-data-and-integration.md`](../../knowledge/erp-deltek-data-and-integration.md), [`../../knowledge/erp-oracle-data-and-integration.md`](../../knowledge/erp-oracle-data-and-integration.md).
 
 ## Step 3 — Build MapEntity and MapAccount
-Per [`../../templates/coa-and-entity-mapping-spec.md`](../../templates/coa-and-entity-mapping-spec.md), effective-dated and approved.
+Per [`../../templates/consolidation-templates.md#part-d-coa--entity-mapping-specification-cross-erp`](../../templates/consolidation-templates.md#part-d-coa--entity-mapping-specification-cross-erp), effective-dated and approved.
 
 ## Step 4 — Test
 Completeness, uniqueness, referential integrity, TB tie-out, IC flag consistency, sign sanity.

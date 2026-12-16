@@ -20,7 +20,7 @@ Both sides, transaction currency first, before eliminations (§3).
 Timing / error / unrecorded / investigating; 0–30, 31–60, 61–90, over 90 days (§4).
 
 ## Step 5 — Certify
-Preparer ≠ reviewer, evidence attached and dated, lock on certification (§5). Workpaper: [`../../templates/reconciliation-workpaper.md`](../../templates/reconciliation-workpaper.md).
+Preparer ≠ reviewer, evidence attached and dated, lock on certification (§5). Workpaper: [`../../templates/consolidation-templates.md#part-c-account-reconciliation-workpaper`](../../templates/consolidation-templates.md#part-c-account-reconciliation-workpaper).
 
 ## Step 6 — Report
 KPIs from §6 into `FactRecon` measures ([`../../knowledge/consolidation-reporting-data-model.md`](../../knowledge/consolidation-reporting-data-model.md) §7).

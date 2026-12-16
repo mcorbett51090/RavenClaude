@@ -108,7 +108,7 @@ The research-grounded reference the agents point to. Read the relevant file in f
 ## 7. Best practices & templates
 
 - Best-practice rules: [`best-practices/`](best-practices/) (see its [`README.md`](best-practices/README.md)).
-- Templates: [`templates/deal-thesis-memo.md`](templates/deal-thesis-memo.md), [`templates/integration-plan.md`](templates/integration-plan.md), [`templates/elimination-entry-templates.md`](templates/elimination-entry-templates.md), [`templates/consolidation-close-checklist.md`](templates/consolidation-close-checklist.md), [`templates/reconciliation-workpaper.md`](templates/reconciliation-workpaper.md), [`templates/coa-and-entity-mapping-spec.md`](templates/coa-and-entity-mapping-spec.md).
+- Templates: [`templates/deal-thesis-memo.md`](templates/deal-thesis-memo.md), [`templates/integration-plan.md`](templates/integration-plan.md), [`templates/consolidation-templates.md#part-a-elimination-entry-templates-consolidation`](templates/consolidation-templates.md#part-a-elimination-entry-templates-consolidation), [`templates/consolidation-templates.md#part-b-consolidation-close-checklist-group--acquired-entities`](templates/consolidation-templates.md#part-b-consolidation-close-checklist-group--acquired-entities), [`templates/consolidation-templates.md#part-c-account-reconciliation-workpaper`](templates/consolidation-templates.md#part-c-account-reconciliation-workpaper), [`templates/consolidation-templates.md#part-d-coa--entity-mapping-specification-cross-erp`](templates/consolidation-templates.md#part-d-coa--entity-mapping-specification-cross-erp).
 
 ---
 

@@ -41,7 +41,7 @@ NCI rollforward: 18.0 + 2.0 − 1.0 = **19.0** closing.
 
 ## 4. Intercompany eliminations — the entry library
 
-Consolidated statements present the group as a single economic entity, so balances and transactions between in-scope entities are removed; transactions with entities outside the consolidation scope are not ([Oracle FCCS — Intercompany eliminations overview](https://docs.oracle.com/en/cloud/saas/financial-consolidation-cloud/agfcc/intercompany_eliminations.html)). Full journal templates live in [`../templates/elimination-entry-templates.md`](../templates/elimination-entry-templates.md); the arithmetic below is illustrative.
+Consolidated statements present the group as a single economic entity, so balances and transactions between in-scope entities are removed; transactions with entities outside the consolidation scope are not ([Oracle FCCS — Intercompany eliminations overview](https://docs.oracle.com/en/cloud/saas/financial-consolidation-cloud/agfcc/intercompany_eliminations.html)). Full journal templates live in [`../templates/consolidation-templates.md#part-a-elimination-entry-templates-consolidation`](../templates/consolidation-templates.md#part-a-elimination-entry-templates-consolidation); the arithmetic below is illustrative.
 
 | # | Pair | Elimination (Dr / Cr) | Must tie to |
 |---|---|---|---|

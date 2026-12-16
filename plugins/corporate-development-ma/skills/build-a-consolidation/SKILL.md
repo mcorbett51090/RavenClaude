@@ -17,7 +17,7 @@ Entity TB ties to ERP TB, mapping complete, IC confirmed by pair (§3 #10).
 Closing rate for assets/liabilities, average for P&L where it approximates, historical for equity; compute CTA and its rollforward (§5).
 
 ## Step 4 — Eliminate
-Apply the entry library in [`../../templates/elimination-entry-templates.md`](../../templates/elimination-entry-templates.md) from matched data; run the post-run checks.
+Apply the entry library in [`../../templates/consolidation-templates.md#part-a-elimination-entry-templates-consolidation`](../../templates/consolidation-templates.md#part-a-elimination-entry-templates-consolidation) from matched data; run the post-run checks.
 
 ## Step 5 — Attribute and finish
 NCI share of income and equity, equity-method pickups, PPA amortization, measurement-period adjustments.
