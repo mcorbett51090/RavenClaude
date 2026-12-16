@@ -13,6 +13,11 @@ full when the situation fits. These encode the §3 house opinions as branch logi
 | "What's it worth / how to structure" | `corpdev-lead` | `triangulate-a-valuation` |
 | "Run diligence / what could kill it" | `ma-diligence-lead` | `run-a-diligence-plan` |
 | "Plan integration / are synergies real" | `integration-pmi-strategist` | `plan-post-merger-integration` |
+| "Book the deal / PPA / NWC true-up / earnout" | `integration-pmi-strategist` | `book-the-acquisition` |
+| "Map the acquiree's chart of accounts" | `integration-pmi-strategist` | `map-a-chart-of-accounts` |
+| "Consolidate / eliminate / NCI / CTA" | `integration-pmi-strategist` | `build-a-consolidation` |
+| "Reconciliations late / plugged / extend to acquiree" | `integration-pmi-strategist` | `run-a-reconciliation-program` |
+| "How should Claude reach Deltek / Oracle data?" | `integration-pmi-strategist` | `design-erp-to-claude-reporting` |
 | Legal / reps & warranties / regulatory | → counsel (seam) | — |
 | Audited numbers / accounting / fairness opinion | → accountants / banker (seam) | — |
 | Financing / cash impact | → `treasury-management` (seam) | — |

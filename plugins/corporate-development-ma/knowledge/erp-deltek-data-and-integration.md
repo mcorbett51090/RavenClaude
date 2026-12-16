@@ -1,0 +1,75 @@
+# Deltek (Vantagepoint, Costpoint, Maconomy) — data model and integration paths for consolidated reporting
+
+> **Scope.** What a finance/reporting agent must know to pull trustworthy data out of Deltek's project-based ERPs and into consolidated reporting or Claude: data model (projects/WBS, organizations, labor, billing, revenue, multicompany), APIs and auth, database access (cloud vs on-prem), native reporting, and AI/MCP options. Retrieved 2026-12-16 from Deltek's public help, API docs and product pages; Deltek features move quickly — re-verify version-specific details against the customer's release.
+>
+> Legend: **[verified]** = confirmed on the cited Deltek page; **[secondary]** = third-party source only; **[inferred]** = our reasoning, not a vendor statement.
+
+---
+
+## 1. Which Deltek product, and why it matters
+| Product | Typical customer | Reporting implication |
+|---|---|---|
+| **Vantagepoint** | Architecture, engineering, consulting (A&E) firms | Project/phase/task WBS, revenue methods, multicompany in one database; strong REST API; MCP access via Dela (§5) |
+| **Costpoint** | Government contractors (indirect rates, DCAA-style cost accounting) | Deep project/org/account structure, Integration Console web services, cloud read-only ODBC |
+| **Maconomy** | Professional services (often agencies/consultancies, frequently non-US) | Container-based REST API **[secondary]** |
+
+Engineering & consulting groups that grew by acquisition commonly run **more than one** of these (or Deltek regionally plus another ERP at group level) **[inferred]** — which is exactly the cross-ERP consolidation problem in [`erp-to-claude-reference-architecture.md`](erp-to-claude-reference-architecture.md).
+
+## 2. Vantagepoint
+
+### 2.1 Data model essentials
+- **WBS:** up to **three** WBS levels — default labels *project*, *phase*, *task* (WBS1/WBS2/WBS3; labels can be renamed) **[verified]** ([Deltek — WBS components](https://help.deltek.com/product/vantagepoint/2025.2/wbs_wbs_components_overview.html)). Map WBS1 to `DimProject` and keep WBS2/WBS3 as levels; don't assume the labels — read the customer's Labels settings.
+- **Organizations & multicompany:** the Multicompany feature tracks multiple legal entities in one database and supports intercompany transactions and billing; **up to five organization levels**, full org code **≤ 14 characters**; enabling it makes **permanent** database changes; security roles must be granted per company **[verified]** ([Deltek — Multicompany feature setup](https://help.deltek.com/product/Vantagepoint/2025.2/mcomp_multicompany_config_overview_1.html)). The **first org level is the company** after enablement — that is your entity key.
+- **Intercompany:** a transaction can charge projects in different companies; the cross-company portion sits in an **intercompany suspense account** until intercompany billing runs **[verified]** ([Deltek — Intercompany transactions](https://learning.deltek.com/bundle/Vantagepoint/page/mcomp_intercompany_transactions.html)). Recs must check that suspense is cleared at period end.
+- **Consolidated reporting:** consolidation groups; intercompany-only accounts are eliminated automatically; additional elimination accounts and currency translations are configured in Settings **[verified]** ([Deltek — Consolidated reporting](https://help.deltek.com/product/Vantagepoint/7.2/mcomp_consolidated_reporting_and_multicompany.html)).
+- **Revenue:** standard **revenue methods** — B (job-to-date billings, the default), M (direct labor × multiplier + reimbursables at cost), N (no revenue generation; journal entries only), P (percent complete × estimated compensation + reimbursables), plus custom methods **[verified]** ([Deltek — Revenue methods](https://help.deltek.com/product/Vantagepoint/7.2/rev_concept_standard_revenue_methods.html)). Carry the revenue method as a project attribute — it is the first thing to check when project revenue doesn't match an ASC 606 expectation.
+- **Data dictionary:** Deltek publishes a Vantagepoint data dictionary (e.g., `PR` project table, `LedgerAR`, `LedgerMisc`) **[verified that the pages exist]** ([Vantagepoint 2025.1 data dictionary](https://help.deltek.com/product/Vantagepoint/2025.1/DataDictionary/title.htm); [PR columns](https://help.deltek.com/Product/Vantagepoint/2.0/datadictionary/Content/Tbl_92c4fa020b604ad59105d03fd160f25a_Attr.htm); [LedgerAR columns](https://help.deltek.com/Product/Vantagepoint/2.0/datadictionary/Content/Tbl_ee1d52cd612f474e90577f728504a2c1_Attr.htm)). Use it to build SQL extracts where database access exists.
+
+### 2.2 REST API
+- Base URL `https://{vantagepoint-domain-and-path}/api`; JSON; **Bearer** access token on every call **[verified]** ([Deltek — RESTful API overview](https://learning.deltek.com/bundle/VantagepointAPIOverview/page/VPAPIOverviewRESTfulAPIOverview.html)).
+- **Auth:** generate a **secret** tied to your consumer key on the API Authorization form, exchange it for an access token, send the token on each request; regenerating the secret breaks existing integrations; a "Scopes" option honors the calling user's role permissions; "Allow Password Grant Type" requires username+password **[verified]** ([Deltek — Authentication](https://learning.deltek.com/bundle/VantagepointAPIOverview/page/VPAPIOverviewAuthentication.html); [API Authorization form](https://help.deltek.com/product/vantagepoint/2025.2/st_util_int_and_imp_api_tab_1.html)). API sessions die when the user record is disabled, and authentication is refused when there is no accounting period set up **[verified]**.
+- **Coverage:** General & Configuration (incl. an **Organizations** read API), Hubs (Projects, Employees, Firms, …), Billing, and an **Accounting Transactions API** that can **extract all or part of posted transactions** (AP vouchers, cash receipts/disbursements, invoices, journal entries, labor adjustments, timesheets, expenses, units) **[verified]** ([Vantagepoint API reference](https://vantagepointapi.deltek.com/); [Postman public workspace](https://www.postman.com/deltekeng/deltek-s-public-workspace/documentation/5keg3n2/deltek-vantagepoint-2025-2-api)).
+- **Least privilege:** create a dedicated API user/role with read-only access to the companies and hubs in scope, enable Scopes so the role's permissions apply, and store the secret in a vault **[inferred best practice from the documented controls]**.
+
+### 2.3 Database access and reporting
+- **On-prem / private cloud:** Vantagepoint runs on SQL Server; a **read-only alternate (replica) reporting database** can be configured for reports to offload the main database **[verified]** ([Deltek — read-only alternate reporting database](https://help.deltek.com/product/Vantagepoint/2025.2/weblinkutil_use_a_read-only_alternate_reporting_database_for_rp_and_project_reports.html)). Point extracts at a replica, never at the transactional database.
+- **Deltek cloud:** Deltek's Cloud Administrator help covers direct database access and SQL-script service requests ([Cloud Admin help](https://help.deltek.com/product/Vantagepoint/CloudAdminGuide/Welcome_to_VP_Cloud_Admin_Help.html); [SQL script service request requirements](https://help.deltek.com/product/Vantagepoint/CloudAdminGuide/SQL_Script_Service_Request_Requirements.html)). The specific "Set Up Direct Database Access" page returned 404 at retrieval — **confirm with Deltek which read-only DB access your cloud tier includes** `[verify]`.
+- **Vantagepoint Intelligence** (Tableau-powered) is **no longer available for new deployments since Vantagepoint 7.0** **[verified]** ([Deltek — VI overview](https://help.deltek.com/Product/Vantagepoint/7.2/DVP_sett_Vantagepoint_Intelligence_Overview.html)). New BI work goes to Power BI/Fabric or similar via API or replica.
+
+## 3. Costpoint
+
+### 3.1 Data model essentials
+- **Project (WBS):** up to **30** alphanumeric characters with `.` as the level delimiter; the **first-level length is fixed database-wide** once set; the design decides where **billing, revenue recognition, funding and charging** occur **[verified]** ([Deltek Learning — WBS in projects](https://learning.deltek.com/bundle/Costpoint_Work_Breakdown_Structure_in_Projects/page/work-breakdown-structure-in-projects.html)).
+- **Revenue:** a revenue formula applies at the node where it is entered and all lower nodes; multiple formulas are allowed only if none sits beneath another; the node needs a project account group with **REVENUE** and **UNBILLED-GENERL** function-code accounts **[verified]** ([Costpoint — Revenue setup/computation](https://help.deltek.com/Products/Costpoint/8.2/GA/pjx_Revenue_Setup-Computation.html)). Your project-revenue fact must be at the revenue-formula node, not the leaf.
+- **Organization & company:** organizations are hierarchical IDs (e.g., `1.2.3`) linked to a `company_id`; top-level orgs carry `org_top_fl = 'Y'` **[verified via a Deltek mapping page]** ([Costpoint — Organization levels mapping](https://help.deltek.com/product/Costpoint/8.1/GA/Organization_Levels.html)). Multicompany options are set when the database is initialized and should not be toggled later **[verified, T&E context]** ([Costpoint multicompany overview](https://help.deltek.com/product/Costpoint/8.1/GA/CT_CP_Multicompany_Overview.html)).
+- **Consolidations:** transfer **summary balances** from multiple companies into a consolidation ledger, internally or to another database (different currency allowed), using Inception-to-Date or Year-to-Date methods; create elimination entries afterwards as GL journal entries; historical and weighted-average historical rates available for equity **[verified]** ([Costpoint — Consolidations](https://help.deltek.com/Products/Costpoint/8.2/GA/Consolidations_Overview.html)).
+
+### 3.2 Integration
+- **Costpoint Integration Console** exposes Costpoint processes (actions), reports, **data export and data import** as **web services without writing Java**; methods can run synchronously or asynchronously; XML schemas describe data and query conditions; modules are exported/deployed from test to production; currently it only **exposes** methods for other systems to consume **[verified]** ([Integration Console guide (PDF)](https://education.deltek.com/web/content/Costpoint/tech%20guides%20for%20ask%20dela/costpoint_integration_console.pdf); [online help](https://help.deltek.com/product/Costpoint/8.2/GA/CIC_costpoint_integration_console.html)).
+- **Costpoint Integration Overview:** exposed applications become Costpoint APIs; interfaces can require SSL; process/report integration accepts regular, saved or archived parameters **[verified]** ([Integration overview (PDF)](https://education.deltek.com/web/content/Costpoint/tech%20guides%20for%20ask%20dela/costpoint_integration_overview.pdf); [Manage Web Services](https://help.deltek.com/product/costpoint/8.2/GA/SYMWIC.html)).
+- **Cloud database access:** read-only access to the Costpoint Cloud database through the **Hybrid Data Pipeline** ODBC/JDBC client, requested by the SaaS customer administrator via a service request, with **up to five** allow-listed IP entries (single IPs, ranges or subnets) **[verified]** ([Costpoint Cloud HDP ODBC/JDBC guide](https://help.deltek.com/product/costpoint/8.2/GA/CCHJSCG_Costpoint_Cloud_HDPODBC_and_JDBC_Setup_and_Configuration_Guide.html)). This is the cleanest bulk path into a warehouse.
+
+### 3.3 Native reporting
+Costpoint **Business Intelligence** runs on **Cognos** with pre-designed Framework models, opened via SSO; a separate **Costpoint Analytics** module provides dashboards **[verified, 8.1 help]** ([Costpoint BI](https://help.deltek.com/product/Costpoint/8.1/GA/Enterprise_Reporting.html); [Costpoint Analytics](https://help.deltek.com/Product/Costpoint/8.1/GA/ANALYTICS.htm)). Use Cognos reports as **reconciliation targets** (does the warehouse match the Cognos trial balance?), not as the consolidation engine.
+
+## 4. Maconomy
+Third-party summaries say Deltek recommends **REST** for Maconomy Enterprise Cloud, that the API is metadata-driven ("containers"), that a read-only ODBC connection is an option, and that direct database writes are not supported **[secondary]** ([automatable.tools — Maconomy](https://automatable.tools/deltek-maconomy/)). Confirm against the customer's Deltek Maconomy documentation before designing `[verify]`.
+
+## 5. AI features and MCP
+- **Dela in Vantagepoint:** on-demand AI (natural-language queries, record creation, email drafting) is accessible **inside Vantagepoint or "via your own AI tools through Model Context Protocol (MCP)"**; responses operate within the existing Vantagepoint security model (application/record/field permissions) and Deltek states data is not used to train underlying models **[verified — product page]** ([Deltek — Dela in Vantagepoint](https://www.deltek.com/products/erp/vantagepoint/dela-in-vantagepoint/); [Ask Dela help](https://help.deltek.com/product/vantagepoint/2025.2/dvp_deltekdela_overview.html)). Setup docs, licensing, tool list and whether the MCP endpoint is read-only were **not found publicly** at retrieval `[verify with Deltek]`.
+- **Dela in Costpoint:** Deltek announced Dela for Costpoint (Nov 2024) **[verified]** ([Deltek — Dela in Costpoint](https://www.deltek.com/resources/articles/dela-in-costpoint/)). No public Costpoint MCP endpoint was found `[verify]`.
+- **Third-party MCP:** engini advertises an MCP server for Costpoint and Vantagepoint (OAuth 2 for Vantagepoint; a Costpoint user for Costpoint), including write actions (timesheets, vendors, AP vouchers) **[secondary — vendor marketing]** ([engini — Deltek](https://engini.ai/integrations/deltek)). Treat any third-party server as holding ERP credentials: security review, read-only scope, audit logs.
+
+## 6. Recommended extraction pattern (Deltek → consolidation layer)
+1. **Bulk, scheduled:** Costpoint Cloud read-only ODBC (HDP) or Vantagepoint replica DB → warehouse bronze; or Vantagepoint Accounting Transactions API for posted transactions where DB access isn't available.
+2. **Grain:** GL balances by company/org/account/period **and** project ledger (labor, expense, revenue, billing) by project node/period. Reconcile the two: Σ project revenue = GL revenue for the same company/period.
+3. **Control totals:** per company/period trial-balance totals from Deltek's own report vs warehouse.
+4. **Mapping:** company → `DimEntity`; org → segment/reporting unit; account → group account via `MapAccount`; project type/charge type → billable vs overhead.
+5. **Claude access:** through the semantic layer or a read-only MCP (§5) scoped to one role — never write-capable on production for reporting work.
+
+## 7. Red flags specific to Deltek
+- Intercompany suspense not cleared at period end (Vantagepoint).
+- Revenue method B (billings) projects reported as if ASC 606 over-time.
+- Project revenue extracted at leaf level when the Costpoint revenue formula sits higher.
+- Org code changes mid-year breaking entity/segment mapping (version the mapping).
+- An API user with broad write roles used for reporting.
