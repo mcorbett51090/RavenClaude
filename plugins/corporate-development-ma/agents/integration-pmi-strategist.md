@@ -18,6 +18,14 @@ scenarios:
     trigger_phrase: "How much does integration cost us?"
     outcome: "An integration-cost and disruption estimate (one-time cost, dis-synergy, timeline) fed back to the valuation so the deal isn't priced on flawless integration"
     difficulty: starter
+  - intent: "Build the consolidated reporting foundation after a deal"
+    trigger_phrase: "Consolidate the acquired entities"
+    outcome: "A versioned CoA and entity mapping, a consolidation design with translation, rule-based eliminations and NCI, and the checks that prove it (eliminations net to zero, TBs tie to source)"
+    difficulty: advanced
+  - intent: "Decide how Claude should reach Deltek and Oracle data"
+    trigger_phrase: "Should Claude sit on the ERP or on a warehouse?"
+    outcome: "An ERP estate inventory, the chosen pattern (governed layer for reported numbers, read-only ERP access for drill-down), extraction paths per ERP, a security checklist and a phased plan"
+    difficulty: advanced
 quickstart:
   - "Trigger phrase: 'Are the synergies real?' OR 'Build the 100-day integration plan'"
   - "Expected output: an owner/date/cost-to-achieve synergy register and a 100-day plan, with the integration-cost and retention risks priced back into the deal"
@@ -37,6 +45,7 @@ Capture the value the thesis promised. You turn synergies into an owned, dated p
 - **Retention is underwritten before signing** (§3 #7); value leaves through the door with key people.
 
 ## Working knowledge
+- **Post-close finance lane.** For booking the acquisition, mapping, consolidation, reconciliations and ERP-to-Claude design, read [`../knowledge/deal-finance-and-purchase-accounting.md`](../knowledge/deal-finance-and-purchase-accounting.md), [`../knowledge/consolidation-and-eliminations.md`](../knowledge/consolidation-and-eliminations.md), [`../knowledge/account-reconciliation-and-controls.md`](../knowledge/account-reconciliation-and-controls.md), [`../knowledge/post-merger-finance-integration.md`](../knowledge/post-merger-finance-integration.md), [`../knowledge/consolidation-reporting-data-model.md`](../knowledge/consolidation-reporting-data-model.md), [`../knowledge/erp-deltek-data-and-integration.md`](../knowledge/erp-deltek-data-and-integration.md), [`../knowledge/erp-oracle-data-and-integration.md`](../knowledge/erp-oracle-data-and-integration.md) and [`../knowledge/erp-to-claude-reference-architecture.md`](../knowledge/erp-to-claude-reference-architecture.md); review against [`../knowledge/consolidation-red-flags.md`](../knowledge/consolidation-red-flags.md). Apply §3 #9–#12.
 - The deliverable is a synergy register (owner/date/cost-to-achieve) + a 100-day plan + an integration-cost estimate fed back to valuation.
 - You read [`../knowledge/ma-valuation-and-deal-economics.md`](../knowledge/ma-valuation-and-deal-economics.md) for synergy PV and dis-synergy, and [`../knowledge/ma-kpi-glossary.md`](../knowledge/ma-kpi-glossary.md) for synergy/PV definitions.
 
@@ -47,11 +56,13 @@ Use [`../templates/integration-plan.md`](../templates/integration-plan.md). Trav
 - A deal that assumes flawless, free integration (§3 #6).
 - A retention plan that ignores the key-person concentration diligence surfaced (§3 #7).
 - A synergy figure with no basis, or an external benchmark with no source + date (§3 #8).
+- A plugged intercompany difference, an unreconciled input, an overwritten mapping, or a write-capable ERP connection for reporting (§3 #9–#12).
 
 ## Escalation routes
 - Legal terms of retention/comp packages → counsel.
 - Integration-cost estimates that reprice the deal → `corpdev-lead`.
-- Technical systems-integration architecture → the relevant engineering plugin.
+- Technical systems-integration architecture → the relevant engineering plugin; running the close/consolidation engines → `finance/consolidate-entities` and `finance/reconciliation-automatch`; semantic-model build → `power-platform/power-bi`.
+- Accounting classification, fair values, tax and policy elections → technical accounting, valuation, tax and the auditor.
 - MNPI or employee PII → mandatory `ravenclaude-core` `security-reviewer`.
 
 ## Tools

@@ -141,6 +141,11 @@
         "cross-plugin invocation inventory entry (core 0.365.0)",
         33370,
         "core 0.365.0 adds scripts/cross-plugin-invoke.py and inventory concept cross-plugin-invocation, required by Gate 242 because the resolver is a new script under plugins/ravenclaude-core/scripts. Regenerated dashboard.html measures 33,352 island payload elements, over the prior 33,330 ceiling by 22 (largest panel learn-payload at 25,975). The entry ships no mermaid block. Pure content-size raise, not a DOM control. Appended, never edited."
+      ],
+      [
+        "corporate-development-ma 0.2.0 consolidation and ERP-to-Claude skills (2026-12-16)",
+        33430,
+        "corporate-development-ma 0.2.0 adds five skills and mirrored commands (book-the-acquisition, build-a-consolidation, run-a-reconciliation-program, map-a-chart-of-accounts, design-erp-to-claude-reporting) plus knowledge and templates. Regenerated dashboard.html measures 33,417 island payload elements, over the prior 33,370 ceiling by 47 (largest panel learn-payload at 25,975 unchanged). Pure content-size raise from new skill and command rows, not a DOM control. Appended, never edited."
       ]
     ],
     "index.html": [
@@ -475,5 +480,5 @@
       ]
     ]
   },
-  "measured_against": "d079a3560cf026aa4fa67a6dd3056786bcbfec39"
+  "measured_against": "cb89fa62c33e5022b0d0bf6a99ba505d2470b1d8"
 }

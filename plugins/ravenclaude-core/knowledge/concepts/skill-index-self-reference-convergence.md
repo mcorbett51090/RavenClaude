@@ -6,13 +6,13 @@ kind: ravenclaude-built
 entry_class: inventory
 order: 931
 summary: "generate-skill-index.py's first write omits its own not-yet-written output file from the count; a second run is required to converge on a stable total."
-last_verified: 2026-10-09
+last_verified: 2026-12-16
 covers:
   - scripts/generate-skill-index.py
   - plugins/ravenclaude-core/skills/skill-index/SKILL.md
   - plugins/ravenclaude-core/skills/forge-pipeline/agents/openai.yaml
   - plugins/ravenclaude-core/skills/spawn-team/agents/openai.yaml
-covers_digest: "sha256:192fd80fbcb8ede23249c1144bd2f7e33d478260b585b452718e07f71bdcfc64"
+covers_digest: "sha256:e4bfeee4995fff12b3908cbbfee78070ef47f1518e8f38297026dbd332492c93"
 nuance: "The generator discovers skills by globbing plugins/*/skills/*/SKILL.md, and its own output
   file matches that glob. On a fresh repo the first write cannot see itself (the file does not exist
   yet), so it writes N entries; running it again now finds N+1 (itself included) and writes THAT count
