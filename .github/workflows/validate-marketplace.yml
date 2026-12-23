@@ -717,13 +717,17 @@ jobs:
           import json, os, sys
 
           SHARDS = int(os.environ["SHARDS"])
-          # Seconds per suite on dispatch run 42071502762 (2026-11-05), rounded.
+          # Seconds per suite on PR run 47676860758 (2026-12-06), rounded. That run's
+          # floor was `hooks` (327s) and `core` (283s, 227s of it Gate 301), so on
+          # 2026-12-13 Gate 301 became the `directory` suite and `hooks` was split
+          # into `hooks` + `hooks2`. Packs to ~237s per shard at SHARDS=5.
           # BALANCE ONLY — a suite missing here is still scheduled at DEFAULT.
           WEIGHT = {
-              "core": 167, "hooks": 163, "inventory": 99, "ratchet": 98,
-              "portal": 72, "tribunal": 63, "security": 38, "handoff": 33,
-              "claims": 33, "hosts": 20, "format": 11, "forge": 10, "streams": 10,
-              "lint": 5, "forms": 4, "convergence": 3, "macos": 3, "wireframe": 2,
+              "directory": 227, "hooks": 185, "hooks2": 142, "tribunal": 109,
+              "ratchet": 92, "security": 88, "portal": 70, "core": 56,
+              "inventory": 56, "hosts": 39, "claims": 34, "handoff": 32,
+              "forge": 14, "format": 12, "streams": 7, "forms": 6, "lint": 5,
+              "convergence": 3, "macos": 2, "wireframe": 2,
           }
           DEFAULT = 30  # an unmeasured suite is still scheduled
 
