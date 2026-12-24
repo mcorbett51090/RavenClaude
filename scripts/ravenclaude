@@ -1070,6 +1070,18 @@ wire_copilot_instructions() {
   local project="$1"
   local dest="$project/.github/copilot-instructions.md"
   local src="$MARKET/plugins/ravenclaude-core/copilot/AGENTS.md"
+  local policy="$CORE/templates/copilot-permission-discipline.md"
+  [ -f "$policy" ] || { warn "Copilot permission guidance template is missing"; return 1; }
+  if [ -L "$project/.github" ] || [ -L "$dest" ]; then
+    warn "Copilot instructions path is a symlink; leaving it unchanged"
+    return 1
+  fi
+  mkdir -p "$project/.github" || return 1
+  # Include the small permission contract inline. Copilot loads this path automatically
+  # even if the legacy external instruction pointer, plugin, or hooks are unavailable.
+  if ! grep -qFx '<!-- RAVENCLAUDE-COPILOT-PERMISSIONS -->' "$dest" 2>/dev/null; then
+    { printf '\n<!-- RAVENCLAUDE-COPILOT-PERMISSIONS -->\n\n'; cat "$policy"; } >>"$dest" || return 1
+  fi
   if [ ! -f "$src" ]; then
     warn "copilot/AGENTS.md not found at $src — instruction pointer skipped"
     return 0
@@ -1497,8 +1509,12 @@ PY2
 
   # 1b. Point Copilot at the projected discipline. Without this the generated
   #     copilot/AGENTS.md is never loaded by any session (audit MH-09).
-  wire_copilot_instructions "$project"
-  ok "pointed .github/copilot-instructions.md at the projected agent discipline"
+  if wire_copilot_instructions "$project"; then
+    ok "wired portable Copilot permission instructions"
+  else
+    warn "Copilot permission instructions were NOT wired"
+    _rc_lane_failed
+  fi
   if [ "${#extra_plugins[@]}" -gt 0 ]; then
     local plugin
     for plugin in "${extra_plugins[@]}"; do
@@ -1524,11 +1540,24 @@ PY2
   mkdir -p "$project/.github/hooks"
   local adapter="$CORE/hooks/copilot-hook-adapter.sh"
   local hookgen="$MARKET/scripts/generate-copilot-hooks.py"
+  local hooks_dir="$CORE/hooks" hook_cwd=""
+  local physical_project physical_core
+  physical_project="$(cd "$project" && pwd -P)"
+  physical_core="$(cd "$CORE" && pwd -P)"
+  case "$physical_core" in
+    "$physical_project"/*)
+      # A vendored copy can be cloned to another machine/account. Pin command
+      # paths to the repository root instead of the installer's absolute path.
+      hooks_dir="${physical_core#"$physical_project"/}/hooks"
+      adapter="$hooks_dir/copilot-hook-adapter.sh"
+      hook_cwd="."
+      ;;
+  esac
   # scripts-5: the green "wired" line prints ONLY when the projection succeeded.
   # It used to print unconditionally, right after the "NOT written" warning.
   local hooks_ok=0
   if [ -f "$hookgen" ]; then
-    if python3 "$hookgen" --adapter "$adapter" --hooks-dir "$CORE/hooks" \
+    if python3 "$hookgen" --adapter "$adapter" --hooks-dir "$hooks_dir" --cwd "$hook_cwd" \
       --out "$project/.github/hooks/ravenclaude.json"; then
       hooks_ok=1
     else

@@ -360,6 +360,13 @@ case "$mode" in
     exit 0
     ;;
   sessionstart)
+    if [ "${real##*/}" = capability-orientation.sh ]; then
+      # Copilot consumes one JSON document, not JSON followed by a text banner.
+      out="$(CLAUDE_PROJECT_DIR="$cw" bash "$real" CopilotSessionStart 2>/dev/null || true)"
+      printf '%s' "$out" | jq -c '(.hookSpecificOutput.additionalContext // empty)
+        | select(type == "string" and length > 0) | {additionalContext:.}' 2>/dev/null || true
+      exit 0
+    fi
     out="$(CLAUDE_PROJECT_DIR="$cw" bash "$real" "$@" 2>/dev/null)"
     ctx="$(printf '%s' "$out" | jq -r '.hookSpecificOutput.additionalContext // empty' 2>/dev/null)"
     if [ -n "$ctx" ]; then
@@ -531,6 +538,12 @@ Do the failed check, then stop again. If the next stop is not blocked, the verdi
     exit 0
     ;;
   subagentstart)
+    if [ "${real##*/}" = capability-orientation.sh ]; then
+      out="$(CLAUDE_PROJECT_DIR="$cw" bash "$real" CopilotSubagentStart 2>/dev/null || true)"
+      printf '%s' "$out" | jq -c '(.hookSpecificOutput.additionalContext // empty)
+        | select(type == "string" and length > 0) | {additionalContext:.}' 2>/dev/null || true
+      exit 0
+    fi
     # SubagentStart observe/audit hooks (spectate-emit.sh) — never block.
     # Discard wrapped stdout/exit; always exit 0. Mirrors precompact fail-safe.
     # PascalCase PreToolUse-adjacent payloads already match Claude field names;
