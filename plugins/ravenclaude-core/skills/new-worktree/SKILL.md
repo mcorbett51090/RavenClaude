@@ -9,11 +9,11 @@ description: Create an isolated git worktree under .claude/worktrees/ for a sub-
 
 ## Inputs
 - `role` — one of: `architect`, `backend-coder`, `frontend-coder`, `fullstack-coder`, `tester`.
-- `slug` — short kebab-case identifier of the task (e.g. `auth-refresh`, `nav-redesign`).
+- `slug` — plain-language task outcome, using short lowercase hyphenated words (e.g. `issue-123-fix-auth-refresh`). Use the real issue number if one exists; no date-only names, random suffixes or private details.
 - `base` — branch to fork from. Default: `main`.
 
 ## Procedure
-1. **Validate inputs.** Slug must match `^[a-z0-9][a-z0-9-]{1,40}$`. Reject otherwise.
+1. **Validate inputs.** Slug must be 2–41 characters and match `^[a-z0-9]+(-[a-z0-9]+)*$`. Reject otherwise.
 2. **Resolve paths.**
    - Path: `.claude/worktrees/<role>-<slug>/`
    - Branch: `agent/<role>/<slug>`
@@ -24,9 +24,11 @@ description: Create an isolated git worktree under .claude/worktrees/ for a sub-
    git worktree add -b agent/<role>/<slug> .claude/worktrees/<role>-<slug> origin/<base>
    ```
 6. **Install dependencies if needed.** If the project requires a per-tree install (e.g. `pnpm install`), run it once in the new worktree before handing off.
-7. **Report the path and branch back to the Team Lead.** The Team Lead then briefs the agent and points it at this directory.
+7. **Report the exact path, branch, base, and task summary back to the Team Lead.** The Team Lead then briefs the agent and points it at this directory.
 
 ## Peer-process / IDE
+
+For interactive or Copilot work, prefer `rcwt new issue-123-fix-auth-refresh main`: branch `forge/issue-123-fix-auth-refresh`, directory `issue-123-fix-auth-refresh` under the selected worktree root. Never silently adopt an existing branch or directory.
 
 After create, write the lane stamp (`plugins/ravenclaude-core/scripts/write-lane-stamp.sh <dest> <task> <branch> <created_by>`) and open a **dedicated** VS Code window (`rcwt new` / `code -n <path>`). Never add the new worktree as a second folder in an existing window — multi-root pools Chat context. Do not restyle the sub-agent procedure above.
 
