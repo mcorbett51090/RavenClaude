@@ -6,12 +6,12 @@ kind: ravenclaude-built
 entry_class: inventory
 order: 908
 summary: "How a failing registry check decides whether the post-merge self-heal survives."
-last_verified: 2026-10-10
+last_verified: 2026-12-29
 covers:
   - .github/workflows/regenerate-artifacts.yml
   - scripts/concepts.py
   - scripts/spike-selfheal-contract.sh
-covers_digest: "sha256:c6b50e926a9735f3b1bbc9a6a5b12bc45a0b3829e161b512aabebce571a96544"
+covers_digest: "sha256:7ef51e13156da65d48e0b1311ab80c36f4f34dcd247f1e60c88865f308160051"
 nuance: "`regenerate-artifacts.yml` greps `RC-CONCEPTS-CLASS: human-reverify-required` (plus a one-release prose OR-fallback); an unmarked class runs `exit '$_crc'` and every later self-heal step is skipped."
 nuance_evidence:
   measured: 2026-08-19
