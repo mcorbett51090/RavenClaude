@@ -125,6 +125,17 @@ The classes, so step 1 has something to enumerate against:
 
 What the sliver covers: a failed or empty Bash result is triaged after the fact, and a durable write or a remediating command that rests on an unsettled cause meets a gate. What it does not cover: a cause asserted in conversation and acted on in the same breath.
 
+## Naming agent branches and worktrees
+
+Before creating a RavenClaude-managed worktree, pick one readable task slug. Name the outcome in two to five lowercase words separated by hyphens, using ASCII letters and digits (2–41 characters total). Include the real issue number when there is one: `issue-123-fix-auth-refresh`. Without a ticket, use a task name such as `document-billing-retries`. Avoid `wip`, `test`, a timestamp alone, agent/model names, initials alone, and private customer or credential details.
+
+- **Interactive / Copilot / Forge:** use `rcwt new issue-123-fix-auth-refresh main`. It creates branch `forge/issue-123-fix-auth-refresh` and directory `issue-123-fix-auth-refresh` under its worktree root.
+- **Team Lead-managed specialist:** keep the role namespace documented by the `new-worktree` skill: branch `agent/backend-coder/issue-123-fix-auth-refresh`, directory `backend-coder-issue-123-fix-auth-refresh`.
+- **Before creating:** check the existing worktrees and branch names. If the name is taken, stop and verify ownership. Don't silently switch, reuse, add a random suffix, rename, or delete. For an intentionally separate approach, add a descriptive qualifier like `-api`.
+- **After creating:** report the exact branch, directory, base and what the task changes. On a host-managed worktree, don't rename the host's worktree or an existing branch; where the host permits choosing a new branch, choose a readable name and report the actual directory.
+
+This is guidance wherever the host creates worktrees itself. The `rcwt new` helper rejects invalid slug syntax; it cannot judge whether the words describe the work.
+
 ---
 
 ## Launch the comfort-posture dashboard
