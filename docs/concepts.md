@@ -2453,7 +2453,7 @@ Probe: `unprobed: requires a real consumer install cycle, which no CI job perfor
 
 **Sources:** [measured in the FORGE product-inventory run](https://github.com/mcorbett51090/RavenClaude/pull/997)
 
-_Last verified: 2026-11-13_
+_Last verified: 2026-12-29_
 
 
 ---
@@ -3385,7 +3385,7 @@ remove `skill-index` from its own index, defeating the "still shows the way back
 
 **Sources:** [FORGE run dynamic-skill-context, plan.md phase P0](https://github.com/mcorbett51090/RavenClaude)
 
-_Last verified: 2026-10-09_
+_Last verified: 2026-12-16_
 
 
 ---

@@ -405,7 +405,7 @@ rc_mustfail() {
 # unconditionally, never behind the docs-only `detect` fast lane), not a
 # property this table encodes; the table only answers "which suite(s) is
 # gate N in".
-SUPPORTED_SUITES="core security ratchet format lint hooks portal claims tribunal hosts streams convergence wireframe handoff inventory forge forms macos"
+SUPPORTED_SUITES="core security ratchet format lint hooks hooks2 directory portal claims tribunal hosts streams convergence wireframe handoff inventory forge forms macos"
 
 _suite_gate_tokens() { # $1=suite name -> echoes space-separated gate tokens; returns 1 if unknown
   case "$1" in
@@ -453,7 +453,8 @@ _suite_gate_tokens() { # $1=suite name -> echoes space-separated gate tokens; re
       # 173/175/193/194/267-281 above). 306 (headless claude -p call shape — a
       # repo-wide call-site lint, no better fit than core), 307 (the headless
       # usage recorder's self-test + teeth — same generic-self-test family).
-      echo "1 2 8 18 46 47 92 129 173 175 193 194 195 226 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 287 288 289 301 302 306 307 317"
+      # 301 moved to its own `directory` suite on 2026-12-13 (CI wall-clock only).
+      echo "1 2 8 18 46 47 92 129 173 175 193 194 195 226 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 287 288 289 302 306 307 317"
       ;;
     security)
       # Gaps: 24 (Track B Engine Foundation — defines DECP, consumed by
@@ -490,7 +491,22 @@ _suite_gate_tokens() { # $1=suite name -> echoes space-separated gate tokens; re
       # ReDoS / fail-closed timing fixture and the R1 full-word
       # delimiter fixture — same
       # plugins/ravenclaude-core/hooks/tests/ home as 140/308).
-      echo "3 3b 4 5 5b 6 14 15 16 17 21 22 30 33 36 52 53 53c 90 91 122 123 124 125 126 128 133 135 136 137 138 139 140 162 182 184 186 189 197 201 216 217 225 227 228 229 231 235 247 251 252 253 254 259 285 286 290 291 292 293 295 296 297 298 299 300 308 309 310 315 316"
+      # 5 5b 135 140 216 227 228 229 254 316 moved to `hooks2` on 2026-12-13 (see there).
+      echo "3 3b 4 6 14 15 16 17 21 22 30 33 36 52 53 53c 90 91 122 123 124 125 126 128 133 136 137 138 139 162 182 184 186 189 197 201 217 225 231 235 247 251 252 253 259 285 286 290 291 292 293 295 296 297 298 299 300 308 309 310 315"
+      ;;
+    hooks2)
+      # Carved out of `hooks` on 2026-12-13 for CI wall-clock only: `hooks` was the
+      # slowest suite (327s on run 47676860758) and so the shard floor. These are the
+      # heaviest `hooks` gates outside the 308/309/310 worktree cluster: 5/5b (one
+      # pair), 140, 254, 216/228/229 (the worktree/session hygiene cluster named
+      # above), 227, 135, 316. Membership moved; no gate changed.
+      echo "5 5b 135 140 216 227 228 229 254 316"
+      ;;
+    directory)
+      # Gate 301 alone (directory edition build), moved out of `core` on 2026-12-13:
+      # one invocation, 227s of core's 283s on run 47676860758, so it set the shard
+      # floor by itself. Its own suite lets the planner give it a runner alone.
+      echo "301"
       ;;
     portal)
       # Gap: 27 (consumer-dashboard repo-scoped guard — serve-dashboards.py,

@@ -2,6 +2,10 @@
 
 All notable changes to the RavenClaude marketplace and its plugins. Format loosely follows [Keep a Changelog](https://keepachangelog.com/). The marketplace version (`metadata.version` in `.claude-plugin/marketplace.json`) bumps when the catalog shape or cross-plugin contracts change; individual plugins have their own semver tracked in their `plugin.json`.
 
+## corporate-development-ma 0.2.0 — 2026-12-16 (M&A consolidation, reconciliation and ERP-to-Claude reporting knowledge)
+
+- New post-close finance lane: five skills and commands (`book-the-acquisition`, `map-a-chart-of-accounts`, `build-a-consolidation`, `run-a-reconciliation-program`, `design-erp-to-claude-reporting`), nine source-linked knowledge files (ASC 805 / IFRS 3, ASC 810 / IFRS 10, ASC 323, ASC 830 / IAS 21, ASC 350, reconciliation controls, CoA mapping, star schema and DAX, Deltek and Oracle extraction and MCP options, direct-on-ERP vs consolidated-layer architecture), four templates, and house opinions §3 #9–#12. Additive; no renames.
+
 ## grok-bot-delegation 0.3.0 + grok-bot-creation 0.2.0 — 2026-10-13 (Bot Architect fleet skills upstream)
 
 - grok-bot-delegation: seven new fleet skills — `completion-contract`, `fleet-standing-rules`, `rubric-gate`, `stop-and-reread`, `untrusted-input-step`, `fleet-eval`, `thread-hygiene`.

@@ -6,12 +6,12 @@ kind: ravenclaude-built
 entry_class: inventory
 order: 903
 summary: "Why a merged fix does not reach an installed session until the version field moves."
-last_verified: 2026-11-13
+last_verified: 2026-12-29
 covers:
   - plugins/ravenclaude-core/.claude-plugin/plugin.json
   - scripts/sync-plugin-versions.py
   - scripts/generate-copilot-plugin.py
-covers_digest: "sha256:0cfbbc67c8683c96e855679b5d0d05a6fbfe2e4aecab42ef727e44708b3a92af"
+covers_digest: "sha256:ceceedcef9302bf519cbec884c3acc588ed669070a37c33ab09ce77782c92fa2"
 nuance: "The cache key is the `version` string, never a content hash, so `sync-plugin-versions.py` can report clean while every installed session keeps running the old `hooks/` code."
 nuance_evidence:
   measured: 2026-08-19
