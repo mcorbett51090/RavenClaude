@@ -396,5 +396,3 @@ The Microsoft/AI-stack plugins (`microsoft-fabric`, `claude-app-engineering`, `a
 **Decision log:** see [`memory-bank/decision-log.md`](memory-bank/decision-log.md).
 
 **Planned plugins** (on the roadmap): none outstanding — the full roster above has shipped. `finance`, `regulatory-compliance`, `web-design`, `edtech-partner-success`, `data-platform`, `applied-statistics`, `microsoft-fabric`, `claude-app-engineering`, `azure-cloud`, `salesforce`, `tableau`, `microsoft-365-copilot`, `microsoft-graph`, and `ai-coding-model-guidance` were all once roadmap items and have since shipped (see [`./plugin-roadmap-analysis.md`](./plugin-roadmap-analysis.md) for the historical analysis).
-
-[audit fixture broken link](./this-target-does-not-exist-audit.md)
