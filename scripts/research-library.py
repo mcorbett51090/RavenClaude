@@ -38,8 +38,8 @@ PyYAML parses frontmatter (same dependency as concepts.py). Python 3.9-safe.
 from __future__ import annotations
 
 import argparse
-import os
 import datetime as dt
+import os
 import re
 import sys
 import tempfile
@@ -568,7 +568,8 @@ def self_test() -> int:
         results.append((label, ok, [], []))
 
     def non_utf8():
-        import subprocess, sys as _sys
+        import subprocess
+        import sys as _sys
         with tempfile.TemporaryDirectory() as d:
             tmp = Path(d)
             lib = _make_lib(tmp, {"a.md": GOOD_DOC})
