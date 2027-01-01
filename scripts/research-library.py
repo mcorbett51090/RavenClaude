@@ -26,8 +26,10 @@ The takeaway is the first sentence of the doc's Summary section.
   - no secret-like strings (private keys, GitHub/OpenAI/AWS/Slack/Google token
     shapes, bearer tokens, assigned secret values) and no email addresses;
   - no private details that must not appear in this public repository:
-    hosted worker domains, local agent filesystem paths, chat or message ids
-    of the form t<digits>u or t<digits>s<digits>, and private repository URLs.
+    hosted worker or pages domains, local agent filesystem paths, chat or message
+    ids of the form t<digits>u or t<digits>s<digits>, and private repo references.
+    The sensitive-text scan also checks a normalized form: Unicode NFKC, percent
+    decoding, removal of zero-width formatting characters, and case folding.
 --write refuses to replace INDEX.md when it is a symlink, and replaces it
 atomically otherwise. Unreadable or non-UTF-8 files fail with one line.
 A last_verified date older than 180 days prints a warning and does not fail.
@@ -38,11 +40,13 @@ PyYAML parses frontmatter (same dependency as concepts.py). Python 3.9-safe.
 from __future__ import annotations
 
 import argparse
+import bisect
 import datetime as dt
 import os
 import re
 import sys
 import tempfile
+import unicodedata
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -77,13 +81,42 @@ LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 REF_USE = re.compile(r"\[([^\]\n]+)\]\[([^\]\n]*)\]")
 REF_DEF = re.compile(r"^ {0,3}\[([^\]\n]+)\]:\s*(\S+)", re.M)
 
-# Public-repository scrub rule.
+# Public-repository scrub rule. General categories only; never embed real
+# deployment hostnames, account identifiers or personal directory names.
 PRIVATE_PATTERNS = (
-    ("hosted worker domain", re.compile(r"(?i)\bworkers" + r"\.dev\b")),
-    ("local agent filesystem path", re.compile("/" + r"workspace/")),
-    ("chat or message id", re.compile(r"\bt\d+u\b|\bt\d+s\d+\b")),
-    ("private repository URL", re.compile(r"(?i)\bravenpower-" + r"net/")),
+    ("hosted worker or pages domain", re.compile(r"\b(?:workers|pages)\.dev\b")),
+    ("local agent filesystem path", re.compile(r"[/\\](?:workspace|home|users)(?:[/\\]|(?=$|[\s`'\"<>)]))")),
+    ("chat or message id", re.compile(r"\bt\s*\d(?:\s*\d)*\s*(?:u|s\s*\d(?:\s*\d)*)\b")),
+    ("private repository reference", re.compile(r"\bravenpower-" + r"(?:net/|website\b)")),
 )
+
+# Format/control characters and the zero-width combining/variation selectors.
+ZERO_WIDTH = re.compile(r"[\u034f\u180b-\u180d\ufe00-\ufe0f\U000e0100-\U000e01ef]")
+
+
+def normalize_scrub_line(text: str) -> str:
+    """Canonicalize for detection, not rendering, with bounded nested decoding."""
+    for _ in range(8):
+        decoded = unicodedata.normalize("NFKC", unquote(unicodedata.normalize("NFKC", text)))
+        decoded = "".join(ch for ch in decoded if unicodedata.category(ch) != "Cf")
+        decoded = unicodedata.normalize("NFKC", ZERO_WIDTH.sub("", decoded)).casefold()
+        if decoded == text:
+            return decoded
+        text = decoded
+    raise LibraryError("excessive nested encoding in public library text")
+
+
+def normalize_scrub(text: str):
+    """Return canonical text and original line starts for safe diagnostics."""
+    parts = []
+    starts = []
+    offset = 0
+    for line in text.split("\n"):
+        starts.append(offset)
+        part = normalize_scrub_line(line)
+        parts.append(part)
+        offset += len(part) + 1
+    return "\n".join(parts), starts
 
 
 class LibraryError(Exception):
@@ -203,9 +236,10 @@ def check_doc(name: str, text: str, lib: Path, today: dt.date):
             meta = yaml.safe_load(fm_text)
         except yaml.YAMLError as exc:
             errors.append(f"{name}: frontmatter is not valid YAML ({exc.__class__.__name__})")
-        if meta is not None and not isinstance(meta, dict):
-            errors.append(f"{name}: frontmatter must be a mapping")
-            meta = None
+        else:
+            if not isinstance(meta, dict):
+                errors.append(f"{name}: frontmatter must be a mapping")
+                meta = None
     row = None
     if meta is not None:
         for field in REQUIRED_FIELDS:
@@ -265,17 +299,29 @@ def check_doc(name: str, text: str, lib: Path, today: dt.date):
 
 def scan_sensitive(name: str, text: str) -> list:
     errors = []
-    for label, pat in SECRET_PATTERNS:
-        for m in pat.finditer(text):
-            line = text.count("\n", 0, m.start()) + 1
-            errors.append(f"{name}:{line}: {label}-like string")
-    for m in EMAIL.finditer(text):
-        line = text.count("\n", 0, m.start()) + 1
-        errors.append(f"{name}:{line}: email address")
+    normalized, starts = normalize_scrub(text)
+    seen = set()
+
+    def report(pat, message, content, line_of):
+        for m in pat.finditer(content):
+            line = line_of(m.start())
+            if (line, message) not in seen:
+                seen.add((line, message))
+                errors.append(f"{name}:{line}: {message}")
+
+    # Retain existing raw scans and check case-insensitively after canonicalizing,
+    # including patterns (e.g. cloud access-key prefixes) that were uppercase.
+    for content, line_of, canonical in (
+        (text, lambda pos: text.count("\n", 0, pos) + 1, False),
+        (normalized, lambda pos: bisect.bisect_right(starts, pos), True),
+    ):
+        for label, pat in SECRET_PATTERNS:
+            compiled = re.compile(pat.pattern, pat.flags | re.IGNORECASE) if canonical else pat
+            report(compiled, f"{label}-like string", content, line_of)
+        report(EMAIL, "email address", content, line_of)
     for label, pat in PRIVATE_PATTERNS:
-        for m in pat.finditer(text):
-            line = text.count("\n", 0, m.start()) + 1
-            errors.append(f"{name}:{line}: {label} must not appear in the public library")
+        report(pat, f"{label} must not appear in the public library",
+               normalized, lambda pos: bisect.bisect_right(starts, pos))
     return errors
 
 
@@ -494,6 +540,9 @@ def self_test() -> int:
 
     case("good library passes", {"a.md": GOOD_DOC}, expect_fail=False)
     case("missing frontmatter fails", {"a.md": GOOD_DOC.split("---\n", 2)[2]})
+    _fm, good_body = split_frontmatter(GOOD_DOC)
+    for kind, metadata in (("empty", ""), ("null", "null"), ("comment-only", "# comment")):
+        case(f"{kind} frontmatter fails", {"a.md": "---\n" + metadata + "\n---\n" + good_body})
     case("missing field fails", {"a.md": GOOD_DOC.replace("status: current\n", "")})
     case("invalid status fails", {"a.md": GOOD_DOC.replace("status: current", "status: draft")})
     case("non-ISO date fails", {"a.md": GOOD_DOC.replace("date: 2026-12-01", "date: Dec 1, 2026")})
@@ -558,6 +607,31 @@ def self_test() -> int:
         "private repository URL fails",
         {"a.md": GOOD_DOC.replace("- Nowhere yet.", "- https://github.com/" + "ravenpower-" + "net/example")},
     )
+
+    # Only reserved example hosts, placeholder paths, and invented message ids.
+    # Build category-marker spellings via the checker patterns, not real accounts.
+    for label, value, expected in (
+        ("pages host", "https://example." + "pages" + ".dev/path", "hosted worker or pages domain"),
+        ("encoded host", "https://example.workers%252Edev/path", "hosted worker or pages domain"),
+        ("compatibility host", "https://example.ｗｏｒｋｅｒｓ．ｄｅｖ/path", "hosted worker or pages domain"),
+        ("zero-width host", "https://example.work" + "\u200b" + "ers.dev/path", "hosted worker or pages domain"),
+        ("example home path", "/" + "home/example/project", "local agent filesystem path"),
+        ("example users path", "C:\\\\Users\\\\Example\\\\project", "local agent filesystem path"),
+        ("uppercase chat id", "T" + "987654U", "chat or message id"),
+        ("split chat id", "T 98 76 S\n54", "chat or message id"),
+        ("encoded chat id", "T" + "98%37%36" + "U", "chat or message id"),
+        ("bare private name category", "ravenpower-" + "website", "private repository reference"),
+    ):
+        case(f"{label} fails", {"a.md": GOOD_DOC.replace("- Nowhere yet.", "- " + value)})
+        # Prove the intended scrub rule caught the fixture, not some other error.
+        results.append((f"{label} matched intended rule",
+                        any(expected in error for error in scan_sensitive("a.md", value)), [], []))
+
+    # Diagnostics use original source-line positions, even when decoding adds
+    # newlines in the canonical form.
+    results.append(("normalized diagnostics preserve line number",
+                    scan_sensitive("a.md", "ordinary%0Atext\nhttps://example.pages.dev") ==
+                    ["a.md:2: hosted worker or pages domain must not appear in the public library"], [], []))
 
     def probe(label, fn):
         try:
