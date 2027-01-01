@@ -26,6 +26,9 @@ Cross-tool agent-instruction file. This is the canonical version of the marketpl
 > They were conflated because the second was the repo's only Gemini anything and was buried in a skill
 > resource — so a reader looking for "Gemini support" found neither the host lane nor the integration.
 
+> **Shared research library.** Before researching a topic, read [`docs/research/library/INDEX.md`](docs/research/library/INDEX.md) and reuse what is already there.
+> After researching, add or update a topic doc as [`docs/research/library/README.md`](docs/research/library/README.md) describes, then run `python3 scripts/research-library.py --write`.
+
 ## What this repo is
 
 RavenClaude is a private Claude Code **plugin marketplace**. The "product" of this repo is the contents of `plugins/`, distributed via Claude Code's built-in plugin marketplace mechanism. There are two distinct CLAUDE.md / AGENTS.md audiences:
