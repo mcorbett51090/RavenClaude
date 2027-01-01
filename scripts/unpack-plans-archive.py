@@ -27,12 +27,13 @@ and --verify repeats that check against the stored hashes.
 
 Safety: member paths must be plain relative POSIX paths (no ".", "..", empty,
 absolute, backslash, drive or NUL components), and no member may be a directory
-prefix of another. Unpacking never follows a symlink: --out itself, every
-directory component under it and the destination file are refused if they are
-symlinks, directories are opened component by component with O_NOFOLLOW where
-the platform has it, and each resolved destination must stay inside the
-resolved --out. Files are written as UTF-8 bytes, so the restore is byte-exact
-on every platform. Every error is reported as one line, never a traceback.
+prefix of another. Unpacking refuses symlinks in --out and its ancestors,
+directory components under it, and destination files. Directories are opened component by component
+with O_NOFOLLOW where the platform has it; each destination must stay inside
+--out. Multiply-linked destinations are refused, and each file is restored via
+fresh UTF-8 bytes and atomic replacement rather than truncating an existing
+inode. Verification checks the same existing path components without writing.
+Every error is reported as one line, never a traceback.
 
 The unpacked files are gitignored; the pack is the committed copy.
 Stdlib only; Python 3.9-safe.
@@ -44,7 +45,9 @@ import argparse
 import hashlib
 import json
 import os
+import posixpath
 import re
+import secrets
 import stat
 import sys
 from pathlib import Path, PurePosixPath
@@ -59,7 +62,10 @@ DRIVE = re.compile(r"^[A-Za-z]:")
 O_NOFOLLOW = getattr(os, "O_NOFOLLOW", 0)
 O_DIRECTORY = getattr(os, "O_DIRECTORY", 0)
 O_BINARY = getattr(os, "O_BINARY", 0)
-HAVE_DIR_FD = os.open in getattr(os, "supports_dir_fd", set()) and O_NOFOLLOW != 0
+HAVE_DIR_FD = O_NOFOLLOW != 0 and all(
+    fn in getattr(os, "supports_dir_fd", set())
+    for fn in (os.open, os.mkdir, os.stat, os.unlink, os.rename)
+) and os.stat in getattr(os, "supports_follow_symlinks", set())
 
 
 class PackError(Exception):
@@ -92,9 +98,11 @@ def check_member_name(name: str) -> None:
     for part in parts:
         if part == "":
             raise PackError(f"pack member {name!r} has an empty path component")
+        if ":" in part:
+            raise PackError(f"pack member {name!r} contains a drive or stream component")
         if part in (".", ".."):
             raise PackError(f"pack member {name!r} has a {part!r} path component")
-    if os.path.normpath(name) != name:
+    if posixpath.normpath(name) != name:
         raise PackError(f"pack member {name!r} is not a normalized relative path")
 
 
@@ -158,84 +166,137 @@ def load(pack: Path):
     return members, hashes
 
 
-def verify(members, hashes, out: Path) -> list:
-    problems = []
+def _hash_problems(members, hashes) -> list:
     if hashes is None:
-        problems.append("pack stores no sha256 hashes (legacy format); cannot verify contents")
-    else:
-        for name, body in members.items():
-            actual = sha_bytes(body.encode("utf-8"))
-            if actual != hashes[name]:
-                problems.append(f"sha256 mismatch for {name}")
-    # If members are already unpacked under --out, they must match byte for byte.
-    if out.is_dir() and not out.is_symlink():
-        for name, body in members.items():
-            dest = out / name
-            if dest.is_symlink():
-                problems.append(f"unpacked copy {name} is a symlink")
-            elif dest.is_file():
-                if sha_bytes(dest.read_bytes()) != sha_bytes(body.encode("utf-8")):
-                    problems.append(f"unpacked copy {name} differs from the pack")
-    return problems
+        return ["pack stores no sha256 hashes (legacy format); cannot verify contents"]
+    return [f"sha256 mismatch for {name}" for name, body in members.items()
+            if sha_bytes(body.encode("utf-8")) != hashes[name]]
 
 
-def _refuse_symlink(path: Path, what: str) -> None:
-    try:
-        st = os.lstat(path)
-    except FileNotFoundError:
-        return
-    if stat.S_ISLNK(st.st_mode):
-        raise PackError(f"refusing {what} {path}: it is a symlink")
+def _is_link(st) -> bool:
+    # On Windows, also reject reparse points (including directory junctions).
+    return stat.S_ISLNK(st.st_mode) or bool(
+        getattr(st, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)
+    )
 
 
-def _contained(root_real: str, path: Path) -> bool:
-    real = os.path.realpath(path)
-    return real == root_real or real.startswith(root_real.rstrip(os.sep) + os.sep)
+def _checked_dir(st, label) -> None:
+    if _is_link(st):
+        raise PackError(f"refusing directory {label}: it is a symlink or reparse point")
+    if not stat.S_ISDIR(st.st_mode):
+        raise PackError(f"{label} exists and is not a directory")
 
 
-def _prepare_out(out: Path) -> str:
-    _refuse_symlink(out, "--out")
-    if out.exists() and not out.is_dir():
-        raise PackError(f"--out {out} exists and is not a directory")
-    out.mkdir(parents=True, exist_ok=True)
-    _refuse_symlink(out, "--out")
-    return os.path.realpath(out)
+def _checked_file(st, label) -> None:
+    if _is_link(st):
+        raise PackError(f"refusing destination {label}: it is a symlink or reparse point")
+    if not stat.S_ISREG(st.st_mode):
+        raise PackError(f"destination {label} exists and is not a regular file")
+    if st.st_nlink != 1:
+        raise PackError(f"refusing destination {label}: it has multiple hard links")
 
 
-def _check_components(out: Path, parts, root_real: str) -> Path:
-    """Refuse symlinks along out/<parts> and anything that resolves outside --out."""
-    cur = out
-    for i, part in enumerate(parts):
-        cur = cur / part
-        last = i == len(parts) - 1
+def _absolute_out(out: Path) -> Path:
+    # Preserve lexical components for the ancestor check, rather than resolving
+    # them (which would conceal a symlink). Explicit parent traversal is unsafe.
+    if ".." in out.parts:
+        raise PackError(f"refusing --out {out}: parent traversal is not allowed")
+    absolute = out if out.is_absolute() else Path.cwd() / out
+    if not absolute.is_absolute():
+        raise PackError(f"refusing --out {out}: output is not an absolute path")
+    return absolute
+
+
+def _check_components(absolute: Path, *, file: bool = False) -> bool:
+    """Check every existing component from the filesystem root; False if missing."""
+    cur = Path(absolute.anchor)
+    _checked_dir(os.lstat(cur), cur)
+    for i, part in enumerate(absolute.parts[1:]):
+        cur /= part
         try:
             st = os.lstat(cur)
         except FileNotFoundError:
-            break
-        if stat.S_ISLNK(st.st_mode):
-            raise PackError(f"refusing {'destination' if last else 'directory'} {cur}: it is a symlink")
-        if last and not stat.S_ISREG(st.st_mode):
-            raise PackError(f"destination {cur} exists and is not a regular file")
-        if not last and not stat.S_ISDIR(st.st_mode):
-            raise PackError(f"{cur} exists and is not a directory")
-        if not _contained(root_real, cur):
-            raise PackError(f"{cur} resolves outside --out")
-    return out.joinpath(*parts)
+            return False
+        if file and i == len(absolute.parts) - 2:
+            _checked_file(st, cur)
+        else:
+            _checked_dir(st, cur)
+    return True
 
 
-def _write_via_dir_fds(out: Path, parts, data: bytes) -> None:
-    dir_fd = os.open(out, os.O_RDONLY | O_DIRECTORY | O_NOFOLLOW)
-    opened = [dir_fd]
+def _open_directory(absolute: Path, *, create: bool = False) -> int:
+    """On dir-fd platforms, pin every directory component without following links."""
+    fd = os.open(absolute.anchor, os.O_RDONLY | O_DIRECTORY | O_NOFOLLOW)
     try:
-        for part in parts[:-1]:
-            try:
-                os.mkdir(part, 0o755, dir_fd=dir_fd)
-            except FileExistsError:
-                pass
-            nxt = os.open(part, os.O_RDONLY | O_DIRECTORY | O_NOFOLLOW, dir_fd=dir_fd)
-            opened.append(nxt)
-            dir_fd = nxt
-        fd = os.open(parts[-1], os.O_WRONLY | os.O_CREAT | os.O_TRUNC | O_NOFOLLOW | O_BINARY, 0o644, dir_fd=dir_fd)
+        for part in absolute.parts[1:]:
+            if create:
+                try:
+                    os.mkdir(part, 0o755, dir_fd=fd)
+                except FileExistsError:
+                    pass
+            # Inspect the entry for a useful refusal, then open without following it.
+            _checked_dir(os.stat(part, dir_fd=fd, follow_symlinks=False), part)
+            nxt = os.open(part, os.O_RDONLY | O_DIRECTORY | O_NOFOLLOW, dir_fd=fd)
+            os.close(fd)
+            fd = nxt
+        return fd
+    except BaseException:
+        os.close(fd)
+        raise
+
+
+def _prepare_out(out: Path) -> Path:
+    out = _absolute_out(out)
+    _check_components(out)
+    if HAVE_DIR_FD:
+        fd = _open_directory(out, create=True)
+        os.close(fd)
+    else:
+        out.mkdir(parents=True, exist_ok=True)
+    _check_components(out)
+    return out
+
+
+def _read_existing(dest: Path) -> bytes | None:
+    if not _check_components(dest, file=True):
+        return None
+    dir_fd = _open_directory(dest.parent) if HAVE_DIR_FD else None
+    try:
+        fd = os.open(dest.name if dir_fd is not None else dest,
+                     os.O_RDONLY | O_NOFOLLOW | O_BINARY | getattr(os, "O_NONBLOCK", 0), dir_fd=dir_fd)
+        with os.fdopen(fd, "rb") as stream:
+            _checked_file(os.fstat(stream.fileno()), dest)
+            return stream.read()
+    finally:
+        if dir_fd is not None:
+            os.close(dir_fd)
+
+
+def _destination_mode(dest: Path, dir_fd: int | None) -> int:
+    try:
+        st = os.stat(dest.name if dir_fd is not None else dest, dir_fd=dir_fd, follow_symlinks=False)
+    except FileNotFoundError:
+        return 0o644
+    _checked_file(st, dest)
+    return stat.S_IMODE(st.st_mode) & 0o777
+
+
+def _write_fresh(dest: Path, data: bytes) -> None:
+    # Never open a destination for writing: this also avoids truncating an
+    # alias introduced after a preflight check. Rename replaces a directory entry.
+    _check_components(dest, file=True)
+    dir_fd = _open_directory(dest.parent, create=True) if HAVE_DIR_FD else None
+    if dir_fd is None:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        _check_components(dest, file=True)
+    temp_name = ".archive-restore-" + secrets.token_hex(16)
+    temp = temp_name if dir_fd is not None else dest.parent / temp_name
+    target = dest.name if dir_fd is not None else dest
+    created = False
+    try:
+        mode = _destination_mode(dest, dir_fd)
+        fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | O_NOFOLLOW | O_BINARY, mode, dir_fd=dir_fd)
+        created = True
         try:
             view = memoryview(data)
             while view:
@@ -243,42 +304,49 @@ def _write_via_dir_fds(out: Path, parts, data: bytes) -> None:
                 view = view[n:]
         finally:
             os.close(fd)
+        # Recheck existing components and the entry immediately before replacing.
+        _check_components(dest, file=True)
+        _destination_mode(dest, dir_fd)
+        os.replace(temp, target, src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
+        created = False
     finally:
-        for fd in opened:
-            os.close(fd)
+        try:
+            if created:
+                os.unlink(temp, dir_fd=dir_fd)
+        finally:
+            if dir_fd is not None:
+                os.close(dir_fd)
 
 
-def _write_plain(dest: Path, data: bytes) -> None:
-    fd = os.open(dest, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | O_NOFOLLOW | O_BINARY, 0o644)
+def verify(members, hashes, out: Path) -> list:
+    problems = _hash_problems(members, hashes)
+    # A missing output is a valid pack-only verification. An existing unsafe
+    # component (including any ancestor of --out) is never silently ignored.
     try:
-        view = memoryview(data)
-        while view:
-            n = os.write(fd, view)
-            view = view[n:]
-    finally:
-        os.close(fd)
+        out = _absolute_out(out)
+        if not _check_components(out):
+            return problems
+        for name, body in members.items():
+            actual = _read_existing(out.joinpath(*name.split("/")))
+            if actual is not None and actual != body.encode("utf-8"):
+                problems.append(f"unpacked copy {name} differs from the pack")
+    except (OSError, PackError) as exc:
+        problems.append(str(exc))
+    return problems
 
 
 def unpack(members, out: Path) -> int:
-    root_real = _prepare_out(out)
+    out = _prepare_out(out)
     written = 0
     for name in sorted(members):
-        parts = name.split("/")
-        dest = _check_components(out, parts, root_real)
+        dest = out.joinpath(*name.split("/"))
         data = members[name].encode("utf-8")
         try:
-            if HAVE_DIR_FD:
-                _write_via_dir_fds(out, parts, data)
-            else:
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                _check_components(out, parts, root_real)
-                _write_plain(dest, data)
+            _write_fresh(dest, data)
+            if _read_existing(dest) != data:
+                raise PackError(f"{name} was not written byte-exactly")
         except OSError as exc:
             raise PackError(f"cannot write {name}: {exc.strerror or exc} (stopped after {written} files)")
-        if not _contained(root_real, dest) or dest.is_symlink():
-            raise PackError(f"{dest} resolves outside --out")
-        if sha_bytes(dest.read_bytes()) != sha_bytes(data):
-            raise PackError(f"{name} was not written byte-exactly")
         written += 1
     return written
 
@@ -304,7 +372,7 @@ def self_test() -> int:
         return json.dumps({"format": fmt, "sha256": hashes, "members": members}, ensure_ascii=False, indent=2) + "\n"
 
     with tempfile.TemporaryDirectory() as td:
-        tmp = Path(td)
+        tmp = Path(td).resolve()
         # Real pack: round trip against the committed pack.
         rc, out, err = run("--verify")
         check("committed pack verifies", rc == 0 and b"OK" in out)
@@ -327,6 +395,20 @@ def self_test() -> int:
         d2 = tmp / "o2"
         rc, _, _ = run("--pack", good, "--unpack", "--out", d2)
         check("synthetic unpack", rc == 0 and (d2 / "a/c/two.txt").read_bytes() == b"x\r\ny\n" and (d2 / "b.md").read_bytes() == "b\u00e9ta\n".encode())
+        # Simulate a Windows host normalizer without changing the actual filesystem.
+        import ntpath
+        from unittest.mock import patch
+        try:
+            with patch.object(os, "path", ntpath):
+                check_member_name("nested/archived/plan.md")
+            check("nested POSIX member validated independently of host normpath", True)
+        except PackError:
+            check("nested POSIX member validated independently of host normpath", False)
+        (d2 / "b.md").write_bytes(b"old copy")
+        rc, _, _ = run("--pack", good, "--verify", "--out", d2)
+        check("--verify rejects changed regular copy", rc == 1)
+        rc, _, _ = run("--pack", good, "--unpack", "--out", d2)
+        check("existing regular copy replaced byte-exactly", rc == 0 and (d2 / "b.md").read_bytes() == sample["b.md"].encode())
 
         # Tampered member fails --verify.
         bad_hashes = {k: sha_bytes(v.encode("utf-8")) for k, v in sample.items()}
@@ -364,6 +446,7 @@ def self_test() -> int:
         refuses("rejects absolute path", pack_of({"/tmp/x": "x"}))
         refuses("rejects backslash path", pack_of({"..\\\\x": "x"}))
         refuses("rejects drive path", pack_of({"C:/x": "x"}))
+        refuses("rejects drive component inside path", pack_of({"a/C:/x": "x"}))
         refuses("rejects file/dir prefix collision", pack_of({"a.md": "x", "a.md/b.md": "y"}))
         refuses("rejects duplicate keys", '{"format": "%s", "sha256": {"a.md": "%s"}, "members": {"a.md": "1", "a.md": "2"}}' % (FORMAT, h("2")))
         refuses("rejects duplicate top-level keys", '{"format": "%s", "format": "%s", "sha256": {}, "members": {}}' % (FORMAT, FORMAT))
@@ -393,12 +476,20 @@ def self_test() -> int:
             link_out.symlink_to(outside)
             rc, _, err = run("--pack", good, "--unpack", "--out", link_out)
             check("refuses --out that is a symlink", rc == 1 and "symlink" in err and not any(outside.iterdir()))
+            rc, _, err = run("--pack", good, "--verify", "--out", link_out)
+            check("--verify refuses symlink root", rc == 1 and "symlink" in err)
+            rc, _, err = run("--pack", good, "--unpack", "--out", link_out / "nested" / "out")
+            check("refuses symlink ancestor before creating output", rc == 1 and "symlink" in err and not any(outside.iterdir()))
+            rc, _, err = run("--pack", good, "--verify", "--out", link_out / "missing")
+            check("--verify refuses symlink ancestor even when output missing", rc == 1 and "symlink" in err)
             # symlinked directory component
             so = tmp / "sym-dir"
             so.mkdir()
             (so / "a").symlink_to(outside)
             rc, _, err = run("--pack", good, "--unpack", "--out", so)
             check("refuses a symlinked directory component", rc == 1 and "symlink" in err and not any(outside.iterdir()))
+            rc, _, err = run("--pack", good, "--verify", "--out", so)
+            check("--verify refuses symlinked member directory", rc == 1 and "symlink" in err)
             # symlinked destination file
             victim = outside / "victim.md"
             victim.write_text("keep\n", encoding="utf-8")
@@ -423,6 +514,24 @@ def self_test() -> int:
         (dd / "b.md").mkdir(parents=True)
         rc, _, err = run("--pack", good, "--unpack", "--out", dd)
         check("destination that is a directory fails cleanly", rc == 1 and "Traceback" not in err)
+        rc, _, err = run("--pack", good, "--verify", "--out", dd)
+        check("--verify refuses nonregular destinations", rc == 1 and "regular file" in err)
+        # Hard-link protection: harmless synthetic files under a temporary root.
+        hl = tmp / "hardlinks"
+        hl.mkdir()
+        original = tmp / "original-copy.md"
+        original.write_bytes(b"untouched")
+        try:
+            os.link(original, hl / "b.md")
+        except (OSError, NotImplementedError):
+            pass  # Some filesystems do not implement hard links.
+        else:
+            rc, _, err = run("--pack", good, "--unpack", "--out", hl)
+            check("refuses multiply-linked destination without modifying linked copy", rc == 1 and "hard links" in err and original.read_bytes() == b"untouched")
+            rc, _, err = run("--pack", good, "--verify", "--out", hl)
+            check("--verify refuses multiply-linked destination", rc == 1 and "hard links" in err)
+        rc, _, _ = run("--pack", good, "--verify", "--out", tmp / "absent" / "out")
+        check("missing output still permits pack-only verification", rc == 0)
 
     failed = [label for label, ok in results if not ok]
     for label, ok in results:
@@ -459,7 +568,7 @@ def main(argv=None) -> int:
             sys.stdout.buffer.flush()
             return 0
         if a.unpack:
-            problems = verify(members, hashes, Path("/nonexistent-unpack-verify-skip"))
+            problems = _hash_problems(members, hashes)
             if problems:
                 raise PackError("; ".join(problems))
             n = unpack(members, a.out)
