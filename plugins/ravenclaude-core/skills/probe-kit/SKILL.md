@@ -150,5 +150,5 @@ skip is printed as `LOUD SKIP (NOT A PASS)`, never counted as a pass.
 - Engine: [`bin/probe-kit.sh`](../../bin/probe-kit.sh) (bash 3.2 / stock-macOS safe;
   no GNU `timeout`, `grep -P` or `sed -i`; every probe carries its own ceiling so nothing hangs)
 - The rule in context: [`knowledge/verification-discipline.md`](../../knowledge/verification-discipline.md) Rule 6
-- Evidence base: [`docs/plans/archive/2026-08-08-premise-gate/incidents.md`](../../../../docs/plans/archive.pack.txt)
-- Where it sits in the plan: [`docs/plans/archive/2026-08-08-premise-gate/plan.md`](../../../../docs/plans/archive.pack.txt) §6
+- Evidence base: [`docs/plans/archive/2026-08-08-premise-gate/incidents.md`](https://github.com/mcorbett51090/RavenClaude/blob/e698c8bca17d583bdd2f34a4f23418db9015fd7a/docs/plans/archive/2026-08-08-premise-gate/incidents.md)
+- Where it sits in the plan: [`docs/plans/archive/2026-08-08-premise-gate/plan.md`](https://github.com/mcorbett51090/RavenClaude/blob/e698c8bca17d583bdd2f34a4f23418db9015fd7a/docs/plans/archive/2026-08-08-premise-gate/plan.md) §6

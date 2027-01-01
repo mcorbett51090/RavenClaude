@@ -5,8 +5,8 @@
 re-runs on demand. If you change the guard, re-run the spike — this document is
 downstream of it, never the other way round.
 
-Produced by **P1 / S1** of [`docs/plans/archive/2026-08-19-product-inventory/plan.md`](../plans/archive.pack.txt).
-Verdict table: [`p1-spike-verdicts.md`](../plans/archive.pack.txt).
+Produced by **P1 / S1** of [`docs/plans/archive/2026-08-19-product-inventory/plan.md`](https://github.com/mcorbett51090/RavenClaude/blob/e698c8bca17d583bdd2f34a4f23418db9015fd7a/docs/plans/archive/2026-08-19-product-inventory/plan.md).
+Verdict table: [`p1-spike-verdicts.md`](https://github.com/mcorbett51090/RavenClaude/blob/e698c8bca17d583bdd2f34a4f23418db9015fd7a/docs/plans/archive/2026-08-19-product-inventory/p1-spike-verdicts.md).
 
 ---
 
