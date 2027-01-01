@@ -53,6 +53,8 @@ test -d plugins/edtech-partner-success/bi-report/lenses/motion && echo "T4 ✓" 
 
 ## Gate 2 — The mandatory read-list
 
+> **Archived plans are packed.** Every `docs/plans/archive/...` path below (and in the Gate 1 tier table) lives in `docs/plans/archive.pack.txt`, not as a file in a fresh clone. Read one member with `python3 scripts/unpack-plans-archive.py --print <path relative to docs/plans/archive/>`, for example `python3 scripts/unpack-plans-archive.py --print 2026-06-04-partner-success-command-center/plan.md`, or restore them all with `python3 scripts/unpack-plans-archive.py --unpack`. The same file at the last commit before packing is also readable at `https://github.com/mcorbett51090/RavenClaude/blob/e698c8bca17d583bdd2f34a4f23418db9015fd7a/docs/plans/archive/<path>`.
+
 Read these in order. Quote, do not paraphrase. The "Quote, don't summarize" rule is the ``/tmp/research-codex-failure-modes.md`` (deferred) §8 #5 mitigation against T-3 / T-7 / T-12.
 
 1. **Strategic plan** — `docs/plans/archive/2026-06-04-partner-success-command-center/plan.md` — the "why" and the success criteria. Quote §"Acceptance criteria" into your work log verbatim before writing a line of code.

@@ -10,7 +10,7 @@ last_verified: 2026-08-20
 covers:
   - plugins/ravenclaude-core/hooks/guard-premise.sh
   - docs/best-practices/inventory-authoring.md
-covers_digest: "sha256:19787a292e13abf9e6a530e59c65fabb19480d9eeb34ed5790eb0ec690c3012f"
+covers_digest: "sha256:ec45c86bde10e68d9556a0c85f6e8ef03953f54df69346e31bc1dae8c6165b46"
 nuance: "The `os.path.exists` early-exit gates T-SHAPE only, so `guard-premise.sh` screens an `Edit` too; a re-stamp escapes because `new_string` carries no defect predicate, not because edits are exempt."
 nuance_evidence:
   measured: 2026-08-19
