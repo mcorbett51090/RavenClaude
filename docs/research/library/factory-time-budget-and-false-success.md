@@ -1,3 +1,15 @@
+---
+title: Factory run time budgets and false success
+date: 2027-01-01
+last_verified: 2027-01-01
+status: current
+tags: [time budget, starvation, false success, review lanes, factory]
+applies_to: [raven-factory]
+sources:
+  - "Raven Factory stall diagnosis, Dec 31, 2026"
+  - GitHub Actions workflow run conclusions
+superseded_by: null
+---
 # Factory run time budgets and false success
 
 - **Topic:** Why a scheduled pipeline run can finish "successfully" while doing none of its real work, and how to prevent it.

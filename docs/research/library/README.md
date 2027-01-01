@@ -12,12 +12,32 @@ Start at [`INDEX.md`](./INDEX.md).
 - Any agent that learns something durable: add it to the matching topic file, or start a new one.
 - Reviewers: check that a change which relies on research cites the library entry it used.
 
+## Frontmatter
+
+Every topic doc starts with YAML frontmatter:
+
+```yaml
+---
+title: Short topic title
+date: 2027-01-01          # when the doc was first written (YYYY-MM-DD)
+last_verified: 2027-01-01 # when its facts were last checked (YYYY-MM-DD)
+status: current           # current | stale | superseded
+tags: [tag-one, tag-two]
+applies_to: [all-agents]  # repos, products or agent kinds this applies to
+sources:
+  - https://example.com/source
+superseded_by: null       # file name of the replacement when status is superseded
+---
+```
+
+`INDEX.md` is generated from this frontmatter. Do not edit it by hand.
+
 ## Contribution rules
 
 1. **One file per topic.** Name it with a short kebab-case topic, for example `factory-watchdog-design.md`. Update the existing file when the topic already exists; do not add a second file for the same topic.
-2. **Date and source every entry.** Each file states when it was written or last updated (ISO date) and where the findings came from (the source write-up, repo paths, PR numbers, or public URLs).
+2. **Date and source every entry.** Fill in the frontmatter (`date`, `last_verified`, `sources`) and keep the short header lines under the title.
 3. **Use these sections, in this order:**
-   - `## Summary`
+   - `## Summary` (its first sentence becomes the index takeaway)
    - `## Key findings`
    - `## Recommendations`
    - `## Applied-where` (where the finding has been used, with repo, PR or script names)
@@ -26,9 +46,10 @@ Start at [`INDEX.md`](./INDEX.md).
 4. **Facts only, with sources cited.** Mark anything unverified as unverified. Do not pad with speculation.
 5. **Distill, don't dump.** Record durable findings, not raw logs, run transcripts or one-off status.
 6. **No secrets, tokens, credentials or personal data.** Secret *names* are fine; secret values never are. This repository is public, so leave out email addresses, account identifiers and anything about personal accounts.
-7. **Check `INDEX.md` before starting new research.** If a topic file already answers the question, use it and re-verify only what may have changed.
-8. **Update `INDEX.md` after research.** Add a row for a new topic, or refresh the date and takeaway of an existing row. If a topic is known but not yet written, add a `TODO` row.
-9. **Keep the repo's conventions.** Files here live under `docs/`, which the layout allow-list (`.repo-layout.json`) permits. PR titles must be Conventional-Commits shaped (for example `docs(research): ...`).
+7. **Check `INDEX.md` before starting new research.** If a topic file already answers the question, use it and re-verify only what may have changed. Treat a doc whose status is `stale` or `superseded` with care, and follow `superseded_by`.
+8. **Regenerate the index after research.** Run `python3 scripts/research-library.py --write`, then `python3 scripts/research-library.py --check`. The check fails when the index is out of sync, frontmatter is invalid, dates are not ISO, the status is unknown, required sections are missing or out of order, a relative link does not resolve, or a secret-like string or email address appears. A `last_verified` date older than 180 days is a warning to re-verify, not a failure.
+9. **Mark replaced findings, don't delete them.** Set `status: superseded` and `superseded_by` to the replacement file.
+10. **Keep the repo's conventions.** Files here live under `docs/`, which the layout allow-list (`.repo-layout.json`) permits. PR titles must be Conventional-Commits shaped (for example `docs(research): ...`). The repo is close to its tracked-file limit, so batch additions and check `python3 scripts/check-repo-file-budget.py` before adding files.
 
 ## Layout note
 

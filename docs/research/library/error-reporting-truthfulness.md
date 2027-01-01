@@ -1,3 +1,17 @@
+---
+title: Truthful error reporting
+date: 2027-01-01
+last_verified: 2027-01-01
+status: current
+tags: [errors, status, diagnosis, RFC 9457, OpenTelemetry, health checks, fail closed, factory]
+applies_to: [raven-factory, all-agents]
+sources:
+  - RFC 9457
+  - OpenTelemetry recording errors
+  - "AWS Builders' Library health checks"
+  - Google SRE Book monitoring
+superseded_by: null
+---
 # Truthful error reporting
 
 - **Topic:** Making errors and status reports say what actually happened, so a failure can be diagnosed and cannot silently stall an automated pipeline.

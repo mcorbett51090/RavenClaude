@@ -1,3 +1,16 @@
+---
+title: Grok Build API and billing
+date: 2027-01-01
+last_verified: 2027-01-01
+status: current
+tags: [Grok Build, API, billing, prepaid balance, mentions]
+applies_to: [raven-factory, grok-build]
+sources:
+  - Grok Build Cloud Agents API docs
+  - Grok prepaid balance docs
+  - raven-factory-bridge /health
+superseded_by: null
+---
 # Grok Build API and billing
 
 - **Topic:** What changed when Cursor was renamed Grok Build, and how to tell a billing hold from a stale key or endpoint.

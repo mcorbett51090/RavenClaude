@@ -454,7 +454,7 @@ _suite_gate_tokens() { # $1=suite name -> echoes space-separated gate tokens; re
       # repo-wide call-site lint, no better fit than core), 307 (the headless
       # usage recorder's self-test + teeth — same generic-self-test family).
       # 301 moved to its own `directory` suite on 2026-12-13 (CI wall-clock only).
-      echo "1 2 8 18 46 47 92 129 173 175 193 194 195 226 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 287 288 289 302 306 307 317"
+      echo "1 2 8 18 46 47 92 129 173 175 193 194 195 226 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 287 288 289 302 306 307 317 320"
       ;;
     security)
       # Gaps: 24 (Track B Engine Foundation — defines DECP, consumed by
@@ -12211,6 +12211,24 @@ if command -v python3 >/dev/null 2>&1 && command -v node >/dev/null 2>&1; then
   done
 else
   _skip_or_fail "Gate 317 (2026-10-20 review regressions)" "python3 + node"
+fi
+
+echo "── Gate 320: shared research library — index, frontmatter, sections, links, no secrets ──"
+# docs/research/library/ holds one topic doc per research topic. scripts/research-library.py
+# generates INDEX.md from each doc's frontmatter. --check fails when the committed index
+# differs, frontmatter is missing or invalid, dates are not ISO, status is not
+# current/stale/superseded, required sections are missing or out of order, a relative
+# link does not resolve, or a secret-like string or email address appears. A
+# last_verified date older than 180 days warns and does not fail. --self-test runs
+# inline good and bad cases (no fixture files) and fails if any bad case is accepted,
+# which is this gate's must-fail half.
+if command -v python3 >/dev/null 2>&1; then
+  rc=0; python3 scripts/research-library.py --check || rc=$?
+  gate "research library: index and topic docs valid" must_pass "$rc"
+  rc=0; python3 scripts/research-library.py --self-test >/dev/null 2>&1 || rc=$?
+  gate "research library self-test: every inline bad case is caught" must_pass "$rc"
+else
+  _skip_or_fail "Gate 320 (research library)" python3
 fi
 
 # CLI-contract spot checks (PR-C hard constraints). Deliberately does NOT

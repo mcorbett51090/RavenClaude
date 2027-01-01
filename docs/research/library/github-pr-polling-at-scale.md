@@ -1,3 +1,16 @@
+---
+title: Polling GitHub pull requests at scale
+date: 2027-01-01
+last_verified: 2027-01-01
+status: current
+tags: [GitHub, GraphQL, REST, ETag, time budget, polling, factory]
+applies_to: [raven-factory, github]
+sources:
+  - GitHub GraphQL and REST rate-limit docs
+  - Cloudflare Workers limits
+  - ravenpower-net/RavenPower-Website factory/events/run.mjs
+superseded_by: null
+---
 # Polling GitHub pull requests at scale
 
 - **Topic:** How a scheduled reconcile loop can observe every open pull request when there are hundreds of them.

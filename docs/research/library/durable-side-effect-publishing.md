@@ -1,3 +1,18 @@
+---
+title: Durable publishing of external side effects
+date: 2027-01-01
+last_verified: 2027-01-01
+status: current
+tags: [idempotency, outbox, leases, fencing, reconciliation, Cloudflare Durable Objects]
+applies_to: [raven-factory, cloudflare-workers]
+sources:
+  - Brandur Leach on idempotency keys
+  - "AWS Builders' Library retries"
+  - Transactional outbox pattern
+  - Cloudflare Workflows rules
+  - Martin Kleppmann on distributed locking
+superseded_by: null
+---
 # Durable publishing of external side effects
 
 - **Topic:** Making commits, PR comments and chat notices happen effectively once when a worker can crash or retry.

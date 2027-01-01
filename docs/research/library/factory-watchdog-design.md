@@ -1,3 +1,17 @@
+---
+title: Factory watchdog design
+date: 2027-01-01
+last_verified: 2027-01-01
+status: current
+tags: [monitoring, alerting, SRE, watchdog, "dead-man's switch", factory]
+applies_to: [raven-factory, all-agents]
+sources:
+  - Google SRE Book and Workbook
+  - Prometheus alerting docs
+  - Healthchecks.io
+  - PagerDuty alerting principles
+superseded_by: null
+---
 # Factory watchdog design
 
 - **Topic:** How to build a watchdog that notices when an automated pipeline stops making progress.
