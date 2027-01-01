@@ -37,3 +37,4 @@ plugins/ravenclaude-core/knowledge/concepts/visuals/visuals.pack.json text eol=l
 # regardless of a contributor's core.autocrlf.
 docs/research/2026-10-04-coding-agent-harness-atlas/** text eol=lf
 docs/research/2026-10-04-coding-agent-harness-atlas/md/md.pack.json text eol=lf linguist-generated=true
+docs/plans/archive.pack.txt text eol=lf linguist-generated=true

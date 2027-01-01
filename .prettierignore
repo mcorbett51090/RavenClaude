@@ -148,3 +148,4 @@ plugins/report-regeneration/skills/report-fidelity-harness/fixtures/
 # recorded in the /wireframe v1.1 milestone (RT-1). The generator's emit is
 # canonical; this file is build output, not source.
 plugins/ravenclaude-core/copilot/mcp-catalog.json
+docs/plans/archive.pack.txt

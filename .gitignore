@@ -81,3 +81,7 @@ evals/inject-golden-set/__pycache__/
 # Unpacked harness-atlas markdown. The committed copy is md/md.pack.json;
 # render_md.py --unpack writes these back for grepping and they must not return as tracked files.
 docs/research/2026-10-04-coding-agent-harness-atlas/md/**/*.md
+
+# Unpacked archived plans. The committed copy is docs/plans/archive.pack.txt;
+# scripts/unpack-plans-archive.py --unpack writes these back for reading.
+docs/plans/archive/
